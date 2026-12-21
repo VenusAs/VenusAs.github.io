@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import { isDemo, type Locale, type ProfileContent } from '../data/profile';
+
+interface Props {
+  locale: Locale;
+  content: ProfileContent;
+}
+
+const { locale, content } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL;
+const homeUrl = baseUrl;
+const languageUrl = locale === 'zh' ? `${baseUrl}en/` : baseUrl;
+const alternateLocale = locale === 'zh' ? 'en' : 'zh-CN';
+const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\//, '')}`;
+const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).href : path;
+---
+<!doctype html>
+<html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={content.description} />
+    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="generator" content={Astro.generator} />
+    {isDemo && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href={assetUrl('favicon.svg')} />
+    <link rel="alternate" hreflang="zh-CN" href={localizedUrl(baseUrl)} />
+    <link rel="alternate" hreflang="en" href={localizedUrl(`${baseUrl}en/`)} />
+    <link rel="alternate" hreflang="x-default" href={localizedUrl(baseUrl)} />
+    {Astro.site && <link rel="canonical" href={localizedUrl(Astro.url.pathname)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={content.title} />
+    <meta property="og:description" content={content.description} />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <title>{content.title}{isDemo ? ' · Preview' : ''}</title>
+    <style is:inline>html{scroll-behavior:smooth}</style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{content.skipLink}</a>
+    {isDemo && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
+    <header class="site-header container" id="top">
+      <a class="wordmark" href={homeUrl} aria-label={`${content.name} — ${content.homeLabel}`}><span class="wordmark-symbol">v.</span><span class="wordmark-name">{content.name}</span></a>
+      <nav class="site-nav" aria-label={content.navLabel}>
+        <a href={`${homeUrl}#work`}>{content.nav.work}</a>
+        <a href={`${homeUrl}#about`}>{content.nav.about}</a>
+        <a href={`${homeUrl}#contact`}>{content.nav.contact}</a>
+      </nav>
+      <a class="language-switch" href={languageUrl} hreflang={alternateLocale} lang={alternateLocale} aria-label={`${content.languageLabel}: ${content.languageShort}`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9S9.7 5.5 12 3Z"/></svg>
+        <span>{content.languageShort}</span>
+      </a>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer container">
+      <div class="footer-top">
+        <span class="wordmark-symbol">v.</span>
+        <p>{content.footer.note}</p>
+        <a class="back-to-top" href="#top">{content.footer.backToTop}<span aria-hidden="true"> ↑</span></a>
+      </div>
+      <div class="footer-bottom">
+        <span>© {new Date().getFullYear()} {content.name}</span>
+        <span class="mono">DESIGNED WITH INTENTION · BUILT WITH CARE</span>
+      </div>
+    </footer>
+  </body>
+</html>

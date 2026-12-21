@@ -1,0 +1,90 @@
+# 个人展示网站 · Personal Portfolio
+
+基于 **Astro + TypeScript + 原生 CSS** 的中英双语静态个人主页。采用 01 极简留白视觉，包含简介、精选项目、关于我和联系方式，配套 GitHub 中英双版 Profile 模板及 GitHub Pages 部署工作流。
+
+> **当前是可运行的预览版本。** 已填写孙启明 / Venus、AI Builder | AI Product Manager、GitHub `VenusAs` 与公开邮箱。个人简介、经历、代表项目和域名尚未提供，相关示例内容不代表真实经历或成果。资料完善前保持 `src/data/profile.ts` 中的 `isDemo` 为 `true`。
+
+## 本地运行
+
+需要 Node.js 20 或更新版本。
+
+```bash
+npm install
+npm run dev
+```
+
+- 中文：`http://localhost:4321/`
+- English：`http://localhost:4321/en/`
+
+```bash
+npm run check   # Astro 与 TypeScript 检查
+npm run build   # 输出静态站点到 dist/
+npm run preview # 预览生产构建
+npm test        # 双语、导航、图片、键盘操作及响应式测试
+```
+
+测试优先使用本机已有的无头 Chromium。其他环境可运行 `npx playwright install chromium`，或通过 `CHROME_BIN=/path/to/chromium npm test` 指定浏览器。
+
+## 目录
+
+```text
+src/
+├── components/
+│   ├── Arrow.astro           # 图标
+│   └── PortfolioPage.astro   # 共用的单页结构
+├── data/profile.ts           # 所有中英文个人资料、项目和预览模式开关
+├── layouts/BaseLayout.astro  # HTML、SEO、导航、语言切换及页脚
+├── pages/
+│   ├── index.astro           # 中文首页
+│   └── en/index.astro        # 完整英文首页
+└── styles/global.css         # 设计变量与响应式样式
+public/
+├── favicon.svg
+└── images/                   # 示例项目封面，可直接替换
+.github/workflows/deploy.yml  # GitHub Pages 自动部署
+github-profile/               # 中英语 Profile README 模板
+collaboration/                # Codex 视觉任务及反重力文案任务书
+tests/                        # Playwright 浏览器检查
+style-previews/               # 风格挑选阶段的静态概念稿
+```
+
+## 补充个人资料
+
+1. 在 `src/data/profile.ts` 分别编辑 `zh` 与 `en`，结构完全一致。
+2. 个人头像、Logo 或真实项目封面放入 `public/images/`，更新对应路径。
+3. 空的 `demoUrl` / `sourceUrl` 不显示链接，没有链接不会生成空按钮。
+4. `contact.links` 只有写入真实 `href` 才会成为可点击链接。
+5. 修改姓名后可同步调整 `BaseLayout.astro` 中的字母标记和 `public/favicon.svg`。
+6. 资料与文案确认后，将 `isDemo` 改为 `false`。预览模式会显示示例提示，并设置 `noindex, nofollow`，避免以未完成状态被索引。
+
+视觉细化任务：`collaboration/codex-visual-brief.md`。
+中英文文案整理：`collaboration/copywriting-brief.md`。最终文案需要根据用户真实资料确认，不能直接发布占位内容。
+
+## GitHub Pages 部署
+
+默认方案是账号主站：仓库名 `VenusAs.github.io`，分支 `main`。
+
+1. 将项目代码推送到该仓库（推送前应再次确认公开范围）。
+2. 在仓库 **Settings → Pages → Build and deployment** 中，将 Source 设为 **GitHub Actions**。
+3. 推送 `main` 或手动触发 `Deploy site to GitHub Pages` 工作流。
+4. 网站默认发布至 `https://VenusAs.github.io/`。
+5. 如使用自定义域名，将工作流中的 `SITE_URL` 改为你的域名，并在 Pages 设置中绑定域名。
+
+当前站点的语言路由是 `/` 和 `/en/`。若改用项目子路径仓库，需要同时配置 Astro 的 `BASE_PATH` 和 Pages 的 `SITE_URL`，不能仅修改其中一个。
+
+## GitHub Profile
+
+在 GitHub 创建与用户名完全相同的公开仓库 `VenusAs/VenusAs`：
+
+- `github-profile/README.md` 是中文主页，复制到该仓库的 `README.md`。
+- `github-profile/README.en.md` 是完整英文版，复制到该仓库的 `README.en.md`。
+- 中文首页顶部链接可直接切换至英文版。
+
+**发布前必须替换所有占位字段和链接。** 继续采用极简文字结构，不添加未经用户认可的统计卡片或个人成就。
+
+## 发布目标与预览限制
+
+- 网站：`https://VenusAs.github.io/`，由 GitHub Pages 的 `main` 分支工作流发布。
+- GitHub Profile：`https://github.com/VenusAs/VenusAs`，包含中文主页和英文版本。
+- 当前个人简介、经历和代表项目尚未补齐，网站继续显示预览提示并使用 `noindex, nofollow`。链接可以直接访问；正式开放搜索收录前，应先完善资料并将 `isDemo` 设为 `false`。
+- 发布操作应使用已授权的 GitHub 账号，并在推送前检查目标仓库及现有内容。
