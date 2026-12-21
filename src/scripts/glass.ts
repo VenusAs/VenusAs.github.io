@@ -226,6 +226,7 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
   function layout() {
     width = Math.max(frame.clientWidth, 1);
     height = Math.max(frame.clientHeight, 1);
+    if (width < 2 || height < 2) return;
     // Bound target memory on large high-density displays.
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2600000 / (width * height)));
     renderer.setPixelRatio(dpr);

@@ -1,0 +1,50 @@
+---
+import { type Locale, profile } from '../data/profile';
+import { type getLabs } from '../data/labs';
+import { desk } from '../data/showcase';
+import Icon from './Icon.astro';
+import Arrow from './Arrow.astro';
+
+interface Props { locale: Locale; lab: ReturnType<typeof getLabs>[number]; index: number }
+const { locale, lab, index } = Astro.props;
+const copy = desk[locale];
+---
+<article class={`exhibit experiment ${lab.id}`} id={lab.id} data-card data-title={lab.title} aria-labelledby={lab.id + '-title'}>
+  <div class="lab-badge" aria-hidden="true">
+    <Icon name={lab.icon} size={36} />
+    <span class="mono">0{index + 1}</span>
+  </div>
+  <div class="exhibit-copy">
+    <p class="project-meta">{lab.category}</p>
+    <h3 id={lab.id + '-title'}>{lab.title}</h3>
+    <p class="lab-context">{lab.context}</p>
+    <p class="lab-question" id={lab.id + '-question'}>{lab.question}</p>
+    <div class="lab-choices" role="group" aria-labelledby={lab.id + '-question'} data-answer={lab.correct} hidden>
+      {lab.choices.map(choice => <button type="button" aria-pressed="false">{choice}</button>)}
+    </div>
+    <div class="lab-result" role="status" aria-atomic="true">
+      <p><strong data-right hidden>{copy.correct} · </strong><strong data-wrong hidden>{copy.tryAgain} · </strong>{lab.explanation}</p>
+    </div>
+    <div class="exhibit-actions">
+      <a href={lab.source} class="action-text" target="_blank" rel="noreferrer"><Icon name="github" size={17} />{profile[locale].work.source}</a>
+      <a href={lab.evidence} class="action-text" target="_blank" rel="noreferrer">{lab.evidenceLabel}<Arrow /></a>
+    </div>
+  </div>
+</article>
+<script>
+  document.querySelectorAll<HTMLElement>('.experiment').forEach(card => {
+    const choices = card.querySelector<HTMLElement>('.lab-choices')!;
+    const result = card.querySelector<HTMLElement>('.lab-result p')!;
+    const buttons = choices.querySelectorAll('button');
+    choices.hidden = false;
+    result.hidden = true;
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      const correct = index === Number(choices.dataset.answer);
+      buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      choices.classList.toggle('answered', correct);
+      result.querySelector<HTMLElement>('[data-right]')!.hidden = !correct;
+      result.querySelector<HTMLElement>('[data-wrong]')!.hidden = correct;
+      result.hidden = false;
+    }));
+  });
+</script>

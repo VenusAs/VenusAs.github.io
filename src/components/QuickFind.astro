@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { desk, panelIds } from '../data/showcase';
+import { type Locale } from '../data/profile';
+import { type getLabs } from '../data/labs';
+import { type Project } from '../data/projects';
+import { articles, localize } from '../data/writing';
+
+interface Props { locale: Locale; projects: Project[]; labs: ReturnType<typeof getLabs> }
+const { locale, projects, labs } = Astro.props;
+const copy = desk[locale];
+const entries = [
+  ...panelIds.map(key => ({ icon: key, label: copy.titles[key], href: '#' + key, keywords: [key, desk.en.tabs[key], desk.zh.tabs[key]].join(' ') })),
+  ...projects.map(item => ({ icon: 'work' as const, label: item.title, href: '#' + item.id, keywords: [item.id, item.category, item.summary, ...item.topics].join(' ') })),
+  ...labs.map(item => ({ icon: 'lab' as const, label: item.title, href: '#' + item.id, keywords: [item.id, item.question, item.category, item.source, ...item.topics].join(' ') })),
+  ...articles.map(post => ({ icon: 'writing' as const, label: localize(post,locale).title, href: import.meta.env.BASE_URL + 'writing/' + post.slug + '/', keywords: [post.tag, post.title, post.english, post.slug, post.group].join(' ') })),
+];
+---
+<dialog class="finder" aria-label={copy.search}>
+  <div class="find-row">
+    <Icon name="search" size={21} />
+    <input type="search" autocomplete="off" spellcheck="false" placeholder={copy.search} aria-label={copy.search} autofocus />
+    <form method="dialog"><button type="submit" aria-label={copy.close}><Icon name="close" /></button></form>
+  </div>
+  <div class="find-results">
+    {entries.map(item => (
+      <a href={item.href} data-terms={item.keywords}><Icon name={item.icon} size={18} /><span>{item.label}</span><Icon name="enter" size={16} /></a>
+    ))}
+    <p role="status" hidden>{copy.empty}</p>
+  </div>
+  <div class="find-tips"><kbd>↑ ↓</kbd>{copy.navigate}<kbd>Enter</kbd>{copy.open}<kbd>Esc</kbd>{copy.closeKey}</div>
+</dialog>
+<script>
+  import '../scripts/find';
+</script>

@@ -3,6 +3,8 @@ import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-700.css';
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { desk } from '../data/showcase';
 import { github, isDemo, profile, type Locale } from '../data/profile';
 
 interface Props {
@@ -27,7 +29,7 @@ const languageUrl = locale === 'zh' ? en : cn;
 const altLang = locale === 'zh' ? 'en' : 'zh-CN';
 const absolute = (path: string) => new URL(path, Astro.site || Astro.url).href;
 const canonical = absolute(Astro.url.pathname);
-const nav = Object.entries(content.nav);
+const nav = Object.entries(desk[locale].tabs);
 ---
 <!doctype html>
 <html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
@@ -61,36 +63,36 @@ const nav = Object.entries(content.nav);
   </head>
   <body class={page}>
     <a class="skip-link" href="#main-content">{content.skipLink}</a>
-    <header class="nav container" id="top">
-      <a href={isHome ? '#hero' : home} class="logo" aria-label={`VenusAs · ${content.home}`}>
-        <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
-      </a>
-      <nav aria-label={content.navLabel}>
-        <ul class="nav-links">
-          {nav.map(([section, label]) => (
-            <li><a href={section === 'writing' && !isHome ? home + 'writing/' : (isHome ? '' : home) + '#' + section}
-              aria-current={section === 'writing' && page === 'writing' ? 'page' : undefined}>{label}</a></li>
-          ))}
-        </ul>
-      </nav>
-      <div class="nav-tools">
-        <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
-            <path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.3.72-4-1.4-4-1.4-.54-1.36-1.3-1.73-1.3-1.73-1.07-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.76 1.28 3.44.98.1-.77.41-1.29.75-1.59-2.64-.3-5.42-1.32-5.42-5.86 0-1.3.46-2.35 1.22-3.18-.12-.3-.53-1.5.12-3.14 0 0 1-.32 3.25 1.22a11.4 11.4 0 0 1 5.94 0c2.25-1.54 3.25-1.22 3.25-1.22.65 1.64.24 2.84.12 3.14.76.83 1.22 1.89 1.22 3.18 0 4.56-2.79 5.55-5.44 5.85.43.37.81 1.1.81 2.21v3.24c0 .31.22.67.82.56A11.7 11.7 0 0 0 12 .6Z"/>
-          </svg>
+    {isHome ? <slot /> : <>
+      <header class="nav container" id="top">
+        <a href={home} class="logo" aria-label={`VenusAs · ${content.home}`}>
+          <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
         </a>
-        {isArticle
-          ? <a class="nav-archive" href={base + 'writing/'}>文章目录</a>
-          : <a class="language-switch" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
-      </div>
-    </header>
-    <main id="main-content" tabindex="-1">
-      <slot />
-    </main>
-    <footer class="site-footer container">
-      <span>© {new Date().getFullYear()} {content.name}</span>
-      {!isArticle && <a class="footer-language" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
-      <a class="back-to-top" href={isHome ? '#hero' : '#top'}>{content.backToTop} <span aria-hidden="true">↑</span></a>
-    </footer>
+        <nav aria-label={content.navLabel}>
+          <ul class="nav-links">
+            {nav.map(([section, label]) => (
+              <li><a href={section === 'writing' ? home + 'writing/' : home + '#' + section}
+                aria-current={section === 'writing' && page === 'writing' ? 'page' : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="nav-tools">
+          <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
+            <Icon name="github" size={21} />
+          </a>
+          {isArticle
+            ? <a class="nav-archive" href={base + 'writing/'}>文章目录</a>
+            : <a class="language-switch" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
+        </div>
+      </header>
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+      <footer class="site-footer container">
+        <span>© {new Date().getFullYear()} {content.name}</span>
+        {!isArticle && <a class="footer-language" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
+        <a class="back-to-top" href="#top">{content.backToTop} <span aria-hidden="true">↑</span></a>
+      </footer>
+    </>}
   </body>
 </html>

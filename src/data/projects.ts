@@ -51,7 +51,7 @@ export function getProjects(locale: Locale): Project[] {
       image: 'images/projects/biu-1.webp',
       alt: t('Biu-Work 的申请、差旅和审批工作台', 'Biu-Work dashboard for trips, expenses and approvals'),
       width: 1190, height: 760,
-      action: t('查看差旅演示', 'See the trip request'),
+      action: t('查看差旅演示', 'View trip'),
       demoUrl: github + '/Biu-Work#demo',
       sourceUrl: github + '/Biu-Work',
       steps: [
@@ -75,7 +75,7 @@ export function getProjects(locale: Locale): Project[] {
       image: 'images/projects/yingwu-3.webp',
       alt: t('映物 Studio 中的橘红色马克杯原图与八张不同场景的商品照', 'An orange mug and eight finished studio and lifestyle shots in Yingwu Studio'),
       width: 1328, height: 794,
-      action: t('查看拍摄演示', 'See the shoot'),
+      action: t('查看拍摄演示', 'View shoot'),
       demoUrl: github + '/yingwu-product-studio/blob/main/media/demo.gif',
       sourceUrl: github + '/yingwu-product-studio',
       steps: [

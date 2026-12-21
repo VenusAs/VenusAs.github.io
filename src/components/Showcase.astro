@@ -1,0 +1,41 @@
+---
+import { type Locale } from '../data/profile';
+import { desk } from '../data/showcase';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  panel: 'work' | 'lab' | 'writing';
+  items: { id: string; title: string }[];
+}
+const { locale, panel, items } = Astro.props;
+const copy = desk[locale];
+const title = copy.titles[panel];
+---
+<section id={panel} class="panel collection" data-panel data-collection aria-labelledby={panel + '-title'}>
+  <header class="collection-head">
+    <div class="collection-name">
+      <h2 id={panel + '-title'}>{title}</h2>
+      <span class="section-more"><slot name="link" /></span>
+    </div>
+    <div class="view-switch" hidden>
+      <button type="button" data-mode="stack" aria-label={copy.stack} title={copy.stack} aria-pressed="true"><Icon name="deck" /></button>
+      <button type="button" data-mode="list" aria-label={copy.list} title={copy.list} aria-pressed="false"><Icon name="list" /></button>
+    </div>
+  </header>
+  <div class="deck">
+    <div class="deck-cards"><slot /></div>
+    <div class="deck-controls" hidden>
+      <button type="button" class="deck-arrow deck-prev" aria-label={copy.back}><Icon name="left" size={24} /></button>
+      <div class="deck-position">
+        <span class="mono" aria-hidden="true" data-current>01</span>
+        <div class="deck-dots" role="group" aria-label={copy.choose}>
+          {items.map(item => <button type="button" data-go={item.id} aria-label={item.title}></button>)}
+        </div>
+        <span class="mono" aria-hidden="true">{String(items.length).padStart(2, '0')}</span>
+      </div>
+      <button type="button" class="deck-arrow deck-next" aria-label={copy.next}><Icon name="right" size={24} /></button>
+      <span class="sr-only" role="status" aria-atomic="true" data-announcement></span>
+    </div>
+  </div>
+</section>

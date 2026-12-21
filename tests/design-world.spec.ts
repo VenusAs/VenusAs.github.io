@@ -26,11 +26,14 @@ test('real GLB, local Poppins and WebGL work after portrait and landscape resize
     })).toBeTruthy();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const state = await page.evaluate(() => ({
-      nav:document.querySelector('.nav')!.getBoundingClientRect().bottom,
+      nav:document.querySelector('.mast')!.getBoundingClientRect().bottom,
+      rail:document.querySelector('.rail')!.getBoundingClientRect().right,
+      canvas:document.querySelector('#scene')!.getBoundingClientRect().left,
       controls:document.querySelector('.arrows')!.getBoundingClientRect().top,
       touch:getComputedStyle(document.querySelector('#scene')!).touchAction,
     }));
     expect(state.controls).toBeGreaterThan(state.nav);
+    if (width > 880) expect(state.canvas).toBeGreaterThan(state.rail);
     expect(state.touch).toContain('pan-y');
   }
   expect(errors).toEqual([]);

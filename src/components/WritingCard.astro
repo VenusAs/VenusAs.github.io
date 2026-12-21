@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { type Locale } from '../data/profile';
+import { desk } from '../data/showcase';
+import { type Article, localize } from '../data/writing';
+import Arrow from './Arrow.astro';
+
+interface Props { locale: Locale; entry: Article; index: number }
+const { locale, entry, index } = Astro.props;
+const covers = import.meta.glob<{default:ImageMetadata}>('../../github-profile/writing/images/*/01.{png,jpg,webp}');
+const loadCover = Object.entries(covers).find(([path]) => path.includes('/' + entry.slug + '/'))?.[1];
+const cover = loadCover && (await loadCover()).default;
+const post = localize(entry, locale);
+const id = 'note-' + entry.slug;
+const url = import.meta.env.BASE_URL + 'writing/' + entry.slug + '/';
+---
+<article class="exhibit note" id={id} data-card data-title={post.title} aria-labelledby={id + '-title'}>
+  <div class="note-image">
+    {cover ? <Image src={cover} width={900} format="webp" quality={86} alt="" loading="lazy" />
+      : <span>{post.tag}</span>}
+  </div>
+  <div class="exhibit-copy">
+    <p class="project-meta"><span class="mono">0{index + 1}</span><span class="dash"></span>{post.tag}
+      <time datetime={post.date} class="mono">{post.date.replaceAll('-', '.')}</time>
+    </p>
+    <h3 id={id + '-title'}><a class="article-title" href={url} hreflang="zh-CN">{post.title}</a></h3>
+    <p class="project-description">{post.summary}</p>
+    <div class="exhibit-actions">
+      <span class="action-text" aria-hidden="true">{desk[locale].read}<Arrow /></span>
+    </div>
+  </div>
+</article>

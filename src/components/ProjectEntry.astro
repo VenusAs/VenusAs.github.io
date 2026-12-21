@@ -12,12 +12,12 @@ const demo = project.demoUrl.startsWith('https:') ? project.demoUrl : base + pro
 const dialogId = 'demo-' + project.id;
 const number = String(index + 1).padStart(2, '0');
 ---
-<article class={`project ${project.id}`} id={project.id} aria-labelledby={project.id + '-title'}>
+<article class={`exhibit project ${project.id}`} data-card data-title={project.title} id={project.id} aria-labelledby={project.id + '-title'}>
   <a class="project-visual" href={demo} aria-label={project.title + ' · ' + project.action} tabindex="-1" aria-hidden="true">
     <img src={base + project.image} alt={project.alt} width={project.width} height={project.height} loading="lazy" decoding="async" />
     <span class="open-visual"><Arrow /></span>
   </a>
-  <div class="project-copy">
+  <div class="project-copy exhibit-copy">
     <p class="project-meta"><span class="mono">{number}</span><span class="dash"></span>{project.category}</p>
     <h3 id={project.id + '-title'}>{project.title}</h3>
     <p class="project-summary">{project.summary}</p>
@@ -25,9 +25,9 @@ const number = String(index + 1).padStart(2, '0');
     <ul class="project-topics" aria-label={locale === 'zh' ? '使用技术' : 'Built with'}>
       {project.topics.map(topic => <li>{topic}</li>)}
     </ul>
-    <div class="project-links">
-      <a class="text-link demo-link" href={demo} aria-label={project.title + ' · ' + project.action}>{project.action}<Arrow /></a>
-      <a class="text-link muted" href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={project.title + ' · ' + work.source}>{work.source}<Arrow /></a>
+    <div class="project-links exhibit-actions">
+      <a class="action-text demo-link" href={demo} aria-label={project.title + ' · ' + project.action}>{project.action}<Arrow /></a>
+      <a class="action-text muted" href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={project.title + ' · ' + work.source}>{work.source}<Arrow /></a>
     </div>
   </div>
   {project.steps && (

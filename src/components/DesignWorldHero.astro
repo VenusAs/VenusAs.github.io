@@ -1,50 +1,78 @@
 ---
 import '@fontsource/poppins/latin-800.css';
 import { profile, type Locale } from '../data/profile';
+import { desk } from '../data/showcase';
+import { type Project } from '../data/projects';
+import Icon from './Icon.astro';
+import Arrow from './Arrow.astro';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
-const copy = profile[locale].hero;
+interface Props { locale: Locale; projects: Project[] }
+const { locale, projects } = Astro.props;
+const { hero: copy, contact } = profile[locale];
+const zh = locale === 'zh';
+const archive = import.meta.env.BASE_URL + 'writing/';
 ---
-<section class="hero" id="hero" aria-labelledby="intro-title">
-  <div class="hero-stage">
-    <div class="scene-frame" id="scene-frame">
-      <picture>
-        <source media="(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)" width="1184" height="800" srcset={import.meta.env.BASE_URL + 'images/venus-mobile-still.webp'} />
-        <img class="poster" fetchpriority="high" width="1792" height="800" src={import.meta.env.BASE_URL + 'images/venus-still.webp'} alt="Venus." />
-      </picture>
-      <canvas id="scene" aria-label={copy.canvas} aria-hidden="true" role="img"></canvas>
-    </div>
-    <div class="controls container" hidden>
-      <div class="arrows">
-        <button class="arrow" id="prev" type="button" aria-label={copy.left} title={copy.left}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
-        </button>
-        <button class="arrow" id="motion" type="button" data-pause={copy.pause} data-play={copy.play} aria-label={copy.pause}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path class="pause" d="M9 6.5v11m6-11v11"/><path class="play" d="m9 6 9 6-9 6Z" />
-          </svg>
-        </button>
-        <button class="arrow" id="next" type="button" aria-label={copy.right} title={copy.right}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-        </button>
-      </div>
-      <div class="dots" role="group" aria-label={copy.view}>
-        {[1,2,3].map(n => <button class:list={['dot', {active: n === 2}]} type="button" aria-label={copy.view + ' ' + n} aria-pressed={n === 2} />)}
+<section class="panel hero" id="about" data-panel aria-labelledby="intro-title">
+  <div class="intro" id="hero">
+    <div class="intro-text">
+      <p class="hello mono">{zh ? 'HELLO, I’M VENUS' : 'HELLO, I’M 孙启明'}</p>
+      <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}<i></i></p>
+      <p class="profession">{zh ? 'AI 产品经理' : 'AI Product Manager'}<span aria-hidden="true"> / </span>AI Builder</p>
+      <p class="statement">{zh
+        ? <>模型说<em>「做完了」</em>，<br />离能用还有多远？</>
+        : <>AI says <em>“Done.”</em><br />How much work is left?</>}</p>
+      <p class="intro-detail">
+        {copy.intro}{zh
+          ? <>我也爱给模型出题，<a href={archive + 'model-selection/'}>遮住名字比文笔</a>，用<a href={archive + 'rag/'}>同一套 20 道题</a>测三种知识库。</>
+          : <> I run <a href={archive + 'model-selection/'} hreflang="zh-CN">blind writing tests</a> and compare three knowledge bases with <a href={archive + 'rag/'} hreflang="zh-CN">the same 20 questions</a>.</>}
+      </p>
+      <div class="intro-links">
+        <a href="#work" class="cta">{copy.action}<Icon name="next" size={19} /></a>
+        <a class="action-text" href="#contact">{contact.label}<Arrow /></a>
       </div>
     </div>
   </div>
-  <div class="hero-base container">
-    <div class="intro">
-      <h1 id="intro-title">{copy.greeting}</h1>
-      <p>{copy.introduction}</p>
+  <div class="visual-column">
+    <div class="hero-stage">
+      <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="scene-frame" id="scene-frame">
+        <picture>
+          <source media="(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)" width="1184" height="800" srcset={import.meta.env.BASE_URL + 'images/venus-mobile-still.webp'} />
+          <img class="poster" fetchpriority="high" width="1792" height="800" src={import.meta.env.BASE_URL + 'images/venus-still.webp'} alt="Venus." />
+        </picture>
+        <canvas id="scene" aria-label={copy.canvas} aria-hidden="true" role="img"></canvas>
+      </div>
+      <p class="stage-note">{copy.stageNote}</p>
+      <div class="controls" hidden>
+        <div class="drag-tip"><Icon name="turn" size={19} />{desk[locale].turn}</div>
+        <div class="arrows">
+          <button class="arrow" id="prev" type="button" aria-label={copy.left} title={copy.left}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <div class="dots" role="group" aria-label={copy.view}>
+            {[1,2,3].map(n => <button class:list={['dot', {active: n === 2}]} type="button" aria-label={copy.view + ' ' + n} aria-pressed={n === 2} />)}
+          </div>
+          <button class="arrow" id="motion" type="button" data-pause={copy.pause} data-play={copy.play} aria-label={copy.pause}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pause" d="M9 6.5v11m6-11v11"/><path class="play" d="m9 6 9 6-9 6Z" />
+            </svg>
+          </button>
+          <button class="arrow" id="next" type="button" aria-label={copy.right} title={copy.right}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="cta-row">
-      <a href="#work" class="cta">{copy.action}
-        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
-      </a>
-      <span class="cta-line"></span>
-      <span class="count" aria-hidden="true">00</span>
+    <div class="preview-strip">
+      <div class="strip-heading"><span>{desk[locale].browse}</span><i></i><span class="mono">0{projects.length}</span></div>
+      <div class="previews">
+        {projects.map(project => (
+          <a href={'#' + project.id} class={'preview ' + project.id}>
+            <span class="preview-image"><img src={import.meta.env.BASE_URL + project.image} alt="" width={project.width} height={project.height} decoding="async" /></span>
+            <span class="preview-title">{project.title}<Arrow /></span>
+          </a>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -65,92 +93,3 @@ const copy = profile[locale].hero;
   });
   observer.observe(frame);
 </script>
-<style>
-  .hero {
-    display: flex;
-    position: relative;
-    flex-direction: column;
-    background: #000;
-    min-height: max(36rem, 100svh);
-    padding-top: var(--header-height);
-    isolation: isolate;
-    overflow: clip;
-  }
-  .hero-stage { flex: 1; position: relative; min-height: min(30vw, 55svh); }
-  .scene-frame {
-    position: absolute;
-    width: min(100%, 190svh);
-    aspect-ratio: 2.24;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-  #scene, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .poster { object-fit: contain; }
-  #scene { opacity: 0; pointer-events: none; cursor: grab; touch-action: pan-y pinch-zoom; }
-  #scene:focus-visible { outline-offset: -4px; }
-  #scene.dragging { cursor: grabbing; }
-  .scene-frame.ready #scene { opacity: 1; pointer-events: auto; }
-  .scene-frame.ready .poster { visibility: hidden; }
-  .controls { position: absolute; inset: 0; pointer-events: none; }
-  .controls button { pointer-events: auto; display: grid; place-items: center; color: white; padding: 0; }
-  .arrows { position: absolute; right: -5px; top: 2%; display: flex; gap: 4px; }
-  .arrow { width: 44px; height: 44px; }
-  .arrow svg {
-    width: 35px; height: 35px; padding: 7px;
-    fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
-    border-radius: 50%; border: 1px solid #888;
-    transition: color .2s, background .2s, border-color .2s;
-  }
-  .arrow:hover svg, .arrow:focus-visible svg { color: #000; background: #fff; border-color: #fff; }
-  #motion:not(.paused) .play, #motion.paused .pause { display: none; }
-  .dots { position: absolute; top: 50%; right: -21px; transform: translateY(-50%); }
-  .dot { height: 42px; width: 44px; }
-  .dot::before { content: ''; width: 9px; height: 9px; border: 1.5px solid white; border-radius: 50%; background: white; transition: transform .2s; }
-  .dot.active::before { background: black; transform: scale(1.3); }
-  .dot:hover::before { transform: scale(1.45); }
-  .hero-base { position: relative; display: grid; grid-template-columns: 48% 1fr; align-items: center; padding-block: 1.5rem clamp(2.5rem, 7svh, 5rem); }
-  h1 { font-weight: 500; font-size: clamp(2rem, 3vw, 3.25rem); letter-spacing: -.045em; line-height: 1.3; }
-  :lang(en) h1 { font-weight: 700; }
-  .intro p { margin-top: .6rem; color: #c1c1c1; font-size: clamp(1rem, 1.35vw, 1.35rem); letter-spacing: -.01em; }
-  :lang(en) .intro p { max-width: 34ch; }
-  .cta-row { display: flex; align-items: center; min-width: 0; margin-right: calc(-1 * var(--edge) - 2vw); }
-  .cta { display: inline-flex; align-items: center; gap: 1.3rem; border-radius: 8px; border: 1px solid #eee; padding: .85rem 1.25rem; line-height: 1.5; font-size: 1rem; transition: background .2s, color .2s; }
-  .cta:hover, .cta:focus-visible { background: white; color: black; }
-  .cta-line { flex: 1; border-top: 1px solid white; margin-right: 2vw; }
-  .count { font-size: min(16vw, 26svh); font-weight: 400; line-height: 0; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px #eee; transform: translateY(.12em); pointer-events: none; user-select: none; }
-  @media (max-width: 52rem), (max-aspect-ratio: 1/1) {
-    .hero { min-height: max(38rem, min(100svh, 68rem)); }
-    .hero-base { grid-template-columns: 1fr; gap: clamp(2rem, 6svh, 4.5rem); padding-block: 1rem clamp(2.5rem, 7svh, 5rem); }
-    .intro p { margin-top: .5rem; font-size: clamp(1rem, 3.6vw, 1.3rem); }
-    h1 { font-size: clamp(2rem, 6.3vw, 3rem); }
-    .arrows { top: 4%; gap: 0; }
-    .dots { right: -20px; }
-    .dot { height: 32px; }
-    .dot::before { width: 7px; height: 7px; }
-    .count { font-size: min(27vw, 21svh); -webkit-text-stroke-width: 1px; transform: translateY(.18em); }
-    .cta { font-size: .91rem; min-height: 46px; padding: .75rem 1rem; gap: 1rem; }
-    .cta-row { margin-right: calc(-1 * var(--edge) - 3vw); }
-    .scene-frame { aspect-ratio: 1.48; }
-    .hero-stage { min-height: min(50vw, 48svh); }
-  }
-  @media (max-width: 34rem) {
-    .hero { min-height: max(38rem, min(100svh, 53rem)); }
-    .scene-frame { top: 54%; }
-    .dots { top: 54%; }
-    .arrow svg { width: 32px; height: 32px; padding: 6px; }
-    :lang(en) .intro p { max-width: 30ch; }
-  }
-  @media (max-height: 42rem) and (orientation: landscape) {
-    .hero { min-height: max(34rem, 100svh); }
-    .scene-frame { width: min(100%, 62rem); aspect-ratio: 2.24; }
-    .hero-base { grid-template-columns: 1fr auto; gap: .5rem; padding-block: 1.5rem; }
-    .count, .cta-line { display: none; }
-    .cta-row { margin: 0; }
-    .hero-stage { min-height: 20rem; }
-    .intro p { max-width: 34ch; }
-  }
-  @media (max-width: 44rem) and (max-height: 42rem) and (orientation: landscape) {
-    .hero-base { grid-template-columns: 1fr; gap: 1rem; }
-  }
-</style>
