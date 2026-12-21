@@ -1,6 +1,6 @@
 # 个人展示网站 · Personal Portfolio
 
-基于 **Astro + TypeScript + 原生 CSS** 的中英双语静态个人主页。采用 01 极简留白视觉，包含简介、精选项目、关于我和联系方式，配套 GitHub 中英双版 Profile 模板及 GitHub Pages 部署工作流。
+基于 **Astro + TypeScript + 原生 CSS** 的中英双语静态个人主页。当前首页采用黑色 **Design World** 全屏 WebGL 场景，包含可旋转的玻璃立方体与色散折射背景大字；下方保留个人简介、精选项目、关于我和联系方式，配套 GitHub 中英双版 Profile 模板及 GitHub Pages 部署工作流。
 
 > **当前是可运行的预览版本。** 已填写孙启明 / Venus、AI Builder | AI Product Manager、GitHub `VenusAs` 与公开邮箱。个人简介、经历、代表项目和域名尚未提供，相关示例内容不代表真实经历或成果。资料完善前保持 `src/data/profile.ts` 中的 `isDemo` 为 `true`。
 
@@ -20,10 +20,19 @@ npm run dev
 npm run check   # Astro 与 TypeScript 检查
 npm run build   # 输出静态站点到 dist/
 npm run preview # 预览生产构建
-npm test        # 双语、导航、图片、键盘操作及响应式测试
+npm test        # 双语、WebGL、拖拽交互、降级、响应式及可访问性测试
 ```
 
-测试优先使用本机已有的无头 Chromium。其他环境可运行 `npx playwright install chromium`，或通过 `CHROME_BIN=/path/to/chromium npm test` 指定浏览器。
+测试优先使用本机已有的无头 Chromium。其他环境可运行 `npx playwright install chromium`，或通过 `CHROME_BIN=/path/to/chromium npm test` 指定浏览器。WebGL 测试需要能够访问下文列出的外部字体、Three.js 与模型地址。
+
+## 首页 Design World
+
+- 首屏在 `src/components/DesignWorldHero.astro` 中以**内联 CSS 和 JS** 实现，生产构建仍输出静态 `index.html`。
+- 字体使用 Google Fonts Poppins（300–800）；Three.js r169 通过页面中的 `importmap` 从 jsDelivr 加载。
+- 玻璃模型直接从提示指定的 CloudFront GLB URL 加载，**不下载到仓库，也不使用本地替代模型**。加载失败或 30 秒超时后回退至 `RoundedBoxGeometry(1, 1, 1, 8, 0.12)`。
+- 自定义玻璃 Shader 使用前后表面双通道、半浮点渲染目标和 16 次采样色散；大字由 2D Canvas 绘制并作为 WebGL 背景纹理。
+- 支持拖拽旋转与惯性、空闲漂移、左右箭头/键盘旋转、圆点状态及响应式控制布局。
+- 首屏导航、标语和 CTA 按 Design World 设计保留；个人资料与联系信息位于下方，语言切换位于页脚。
 
 ## 目录
 
@@ -31,6 +40,7 @@ npm test        # 双语、导航、图片、键盘操作及响应式测试
 src/
 ├── components/
 │   ├── Arrow.astro           # 图标
+│   ├── DesignWorldHero.astro # WebGL 玻璃立方体首屏（内联 CSS / JS）
 │   └── PortfolioPage.astro   # 共用的单页结构
 ├── data/profile.ts           # 所有中英文个人资料、项目和预览模式开关
 ├── layouts/BaseLayout.astro  # HTML、SEO、导航、语言切换及页脚

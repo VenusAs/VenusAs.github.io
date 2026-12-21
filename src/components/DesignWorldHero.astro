@@ -1,0 +1,524 @@
+<section class="hero" id="hero">
+  <canvas id="scene" tabindex="0" aria-label="Rotatable glass cube. Drag to rotate. Use left and right arrow keys to turn the cube."></canvas>
+  <div class="ui">
+    <h1 class="sr-only">Explore New Ideas</h1>
+    <header class="nav">
+      <a href="#hero" class="logo" aria-label="Design World home"><i class="logo-mark" aria-hidden="true"></i><b>Design</b><span>World</span></a>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#work">Portfolio</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </header>
+    <div class="arrows">
+      <button class="arrow" id="prev" type="button" aria-label="Rotate cube left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+      <button class="arrow" id="next" type="button" aria-label="Rotate cube right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+    </div>
+    <nav class="dots" aria-label="Cube views">
+      <button class="dot" type="button" aria-label="View 1" aria-pressed="false"></button>
+      <button class="dot active" type="button" aria-label="View 2" aria-pressed="true"></button>
+      <button class="dot" type="button" aria-label="View 3" aria-pressed="false"></button>
+    </nav>
+    <p class="tagline">Let's Build the<br>Future of <strong>Design.</strong></p>
+    <div class="cta-row">
+      <a href="#work" class="cta">Explore Now</a>
+      <span class="cta-line"></span>
+      <span class="count" aria-hidden="true">07</span>
+    </div>
+    <div class="loader" id="loader" role="status" aria-live="polite">Loading model</div>
+  </div>
+</section>
+
+<style is:inline>
+:root { --bg:#000; --fg:#fff; --pad-x: clamp(20px, 6.95vw, 120px) }
+html, body { height:100%; background:#000; color:#fff; font-family:'Poppins',sans-serif; -webkit-font-smoothing:antialiased }
+body { margin:0 }
+.hero { position:relative; width:100%; height:100vh; height:100svh; min-height:520px; overflow:hidden; background:#000 }
+#scene { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none }
+#scene.dragging { cursor:grabbing }
+#scene:focus-visible { outline:2px solid #fff; outline-offset:-4px }
+.ui { position:absolute; inset:0; pointer-events:none; z-index:2 }
+.ui a, .ui button { pointer-events:auto }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+.nav { position:absolute; top:clamp(24px,4.7vh,40px); left:var(--pad-x); right:var(--pad-x); display:flex; align-items:center; justify-content:space-between }
+.logo { display:flex; align-items:center; gap:8px; color:#fff; text-decoration:none; font-size:15px; letter-spacing:-0.01em }
+.logo-mark { width:20px; height:40px; background:#fff; border-radius:0 20px 20px 0 }
+.logo b { font-weight:700 }
+.logo span { font-weight:400 }
+.nav-links { display:flex; gap:clamp(20px,4.1vw,60px); list-style:none; margin:0; padding:0 }
+.nav-links a { color:#fff; text-decoration:none; font-size:15px; font-weight:500; position:relative }
+.nav-links a::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:right; transition:transform .35s ease }
+.nav-links a:hover::after { transform:scaleX(1); transform-origin:left }
+.arrows { position:absolute; top:18.9%; left:76.7%; display:flex; gap:32px; transform:translate(-19px,-50%) }
+.arrow { width:38px; height:38px; padding:0; border-radius:50%; border:2.5px solid #fff; background:transparent; color:#fff; display:grid; place-items:center; cursor:pointer; transition:background .25s, color .25s }
+.arrow svg { width:18px; height:18px }
+.arrow:hover { background:#fff; color:#000 }
+.dots { position:absolute; right:calc(var(--pad-x) - 7px); top:49.4%; transform:translateY(-50%); display:flex; flex-direction:column; gap:33px }
+.dot { width:14px; height:14px; padding:0; border-radius:50%; border:2px solid #fff; background:#fff; cursor:pointer; transition:background .25s }
+.dot.active { background:transparent }
+.tagline { position:absolute; left:var(--pad-x); bottom:clamp(40px,7.5vh,70px); margin:0; font-size:clamp(24px,2.65vw,44px); line-height:1.2; font-weight:300; letter-spacing:-0.01em }
+.tagline strong { font-weight:700; display:block }
+.cta-row { position:absolute; left:45.6%; right:-1vw; top:88.7%; transform:translateY(-50%); display:flex; align-items:center }
+.cta { flex:none; padding:0 15px; height:48px; display:inline-flex; align-items:center; border:1.5px solid rgba(255,255,255,.85); border-radius:6px; background:rgba(0,0,0,.15); color:#fff; font-size:14px; font-weight:400; text-decoration:none; cursor:pointer; transition:background .25s, color .25s }
+.cta:hover { background:#fff; color:#000 }
+.cta-line { flex:1; height:1.5px; background:rgba(255,255,255,.8); min-width:40px }
+.count { flex:none; font-size:clamp(140px,19.8vw,360px); font-weight:400; line-height:1; letter-spacing:-0.02em; color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.9); transform:translateY(6%); user-select:none }
+.loader { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:12px; letter-spacing:.2em; text-transform:uppercase; opacity:.6; transition:opacity .6s; white-space:nowrap }
+.loader.done { opacity:0 }
+@media (max-width:900px), (max-aspect-ratio:1/1) {
+  .arrows { left:auto; right:var(--pad-x); top:15%; transform:translateY(-50%); gap:14px }
+  .tagline { bottom:clamp(150px,20vh,220px) }
+  .cta-row { left:var(--pad-x); right:-3vw; top:auto; bottom:24px; transform:none }
+  .count { font-size:clamp(120px,22vw,200px) }
+}
+@media (max-width:640px) {
+  .nav-links { gap:16px }
+  .nav-links a, .logo { font-size:13px }
+  .dots { gap:20px; right:16px }
+  .dot { width:10px; height:10px }
+  .cta-row { right:-8vw }
+  .count { font-size:120px }
+}
+@media (max-width:420px) { .nav-links li:nth-child(2) { display:none } }
+@media (prefers-reduced-motion:reduce) {
+  .nav-links a::after, .arrow, .dot, .cta, .loader { transition:none }
+}
+</style>
+
+<script is:inline type="module">
+(async () => {
+  const canvas = document.getElementById('scene');
+  const hero = document.getElementById('hero');
+  const loader = document.getElementById('loader');
+  try {
+    const [THREE, { GLTFLoader }, { mergeVertices, mergeGeometries }, { RoundedBoxGeometry }] = await Promise.all([
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/utils/BufferGeometryUtils.js'),
+      import('three/addons/geometries/RoundedBoxGeometry.js'),
+    ]);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setClearColor(0x000000, 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    camera.lookAt(0, 0, 0);
+    const scene = new THREE.Scene();
+    const pivot = new THREE.Group();
+    const spinner = new THREE.Group();
+    pivot.add(spinner);
+    scene.add(pivot);
+    spinner.rotation.set(-0.42, 0.62, 0.18);
+
+    const headlineCanvas = document.createElement('canvas');
+    const context = headlineCanvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('2D canvas is not available');
+    const headlineTexture = new THREE.CanvasTexture(headlineCanvas);
+    headlineTexture.colorSpace = THREE.SRGBColorSpace;
+    headlineTexture.minFilter = THREE.LinearFilter;
+    headlineTexture.magFilter = THREE.LinearFilter;
+    headlineTexture.generateMipmaps = false;
+
+    const bgScene = new THREE.Scene();
+    const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const background = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: { uTex: { value: headlineTexture } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = vec4(position.xy, 0.0, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uTex;
+          varying vec2 vUv;
+          void main() {
+            gl_FragColor = texture2D(uTex, vUv);
+#include <colorspace_fragment>
+          }
+        `,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    background.frustumCulled = false;
+    bgScene.add(background);
+
+    let width = 1;
+    let height = 1;
+    let mobile = false;
+    const targetOptions = { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false };
+    const rtBack = new THREE.WebGLRenderTarget(1, 1, targetOptions);
+    const rtFront = new THREE.WebGLRenderTarget(1, 1, targetOptions);
+
+    function drawHeadline() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      headlineCanvas.width = Math.round(width * dpr);
+      headlineCanvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, width, height);
+      let fs = Math.min(height * 0.21, width * (mobile ? 0.21 : 0.118));
+      context.font = `800 ${fs}px Poppins`;
+      const widest = Math.max(...['Explore', 'New', 'Ideas'].map(line => context.measureText(line).width));
+      const maxWidth = width * (mobile ? 0.9 : 0.5);
+      if (widest > maxWidth) {
+        fs *= maxWidth / widest;
+        context.font = `800 ${fs}px Poppins`;
+      }
+      context.fillStyle = '#e9e9e9';
+      context.textAlign = 'center';
+      context.textBaseline = 'alphabetic';
+      const cx = width * (mobile ? 0.5 : 0.505);
+      const cy = height * (mobile ? 0.45 : 0.468);
+      const gap = fs * 1.07;
+      const capHeight = fs * 0.7;
+      ['Explore', 'New', 'Ideas'].forEach((line, i) => {
+        context.fillText(line, cx, cy + capHeight / 2 + (i - 1) * gap);
+      });
+      headlineTexture.needsUpdate = true;
+    }
+
+    const vertexShader = `
+      varying vec3 vNormal;
+      varying vec3 vEye;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vec4 mvPos = viewMatrix * worldPos;
+        gl_Position = projectionMatrix * mvPos;
+        vNormal = normalize(normalMatrix * normal);
+        vEye = normalize(mvPos.xyz);
+      }
+    `;
+    const fragmentShader = `
+      uniform sampler2D uTexture;
+      uniform vec2 uResolution;
+      uniform float uBackside;
+      uniform float uIorR;
+      uniform float uIorY;
+      uniform float uIorG;
+      uniform float uIorC;
+      uniform float uIorB;
+      uniform float uIorP;
+      uniform float uRefractPower;
+      uniform float uChromatic;
+      uniform float uSaturation;
+      uniform float uShininess;
+      uniform float uDiffuseness;
+      uniform float uFresnelPower;
+      uniform vec3 uLight;
+      varying vec3 vNormal;
+      varying vec3 vEye;
+
+      float specular(vec3 light, float shininess, float diffuseness, vec3 n) {
+        vec3 lightVector = normalize(-light);
+        vec3 halfVector = normalize(lightVector - vEye);
+        return pow(max(dot(n, halfVector), 0.0), shininess)
+          + max(0.0, dot(n, lightVector)) * diffuseness;
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / uResolution;
+        vec3 n = normalize(vNormal);
+        if (uBackside > 0.5) n = -n;
+        vec3 eye = normalize(vEye);
+        vec3 color = vec3(0.0);
+        const int LOOP = 16;
+        for (int i = 0; i < LOOP; i++) {
+          float slide = float(i) / float(LOOP) * 0.045;
+          vec3 rDirection = refract(eye, n, 1.0 / uIorR);
+          vec3 yDirection = refract(eye, n, 1.0 / uIorY);
+          vec3 gDirection = refract(eye, n, 1.0 / uIorG);
+          vec3 cDirection = refract(eye, n, 1.0 / uIorC);
+          vec3 bDirection = refract(eye, n, 1.0 / uIorB);
+          vec3 pDirection = refract(eye, n, 1.0 / uIorP);
+          vec3 r = texture2D(uTexture, uv + rDirection.xy * (uRefractPower + slide) * uChromatic).rgb;
+          vec3 y = texture2D(uTexture, uv + yDirection.xy * (uRefractPower + slide) * uChromatic).rgb;
+          vec3 g = texture2D(uTexture, uv + gDirection.xy * (uRefractPower + slide * 2.0) * uChromatic).rgb;
+          vec3 c = texture2D(uTexture, uv + cDirection.xy * (uRefractPower + slide * 2.5) * uChromatic).rgb;
+          vec3 b = texture2D(uTexture, uv + bDirection.xy * (uRefractPower + slide * 3.0) * uChromatic).rgb;
+          vec3 p = texture2D(uTexture, uv + pDirection.xy * (uRefractPower + slide) * uChromatic).rgb;
+          float red = r.r * 0.5;
+          float yellow = (y.r * 2.0 + y.g * 2.0 - y.b) / 6.0;
+          float green = g.g * 0.5;
+          float cyan = (c.g * 2.0 + c.b * 2.0 - c.r) / 6.0;
+          float blue = b.b * 0.5;
+          float purple = (p.b * 2.0 + p.r * 2.0 - p.g) / 6.0;
+          color += vec3(
+            red + (2.0 * purple + 2.0 * yellow - cyan) / 3.0,
+            green + (2.0 * yellow + 2.0 * cyan - purple) / 3.0,
+            blue + (2.0 * cyan + 2.0 * purple - yellow) / 3.0
+          );
+        }
+        color /= float(LOOP);
+        float luminance = dot(color, vec3(0.2125, 0.7154, 0.0721));
+        color = mix(vec3(luminance), color, uSaturation);
+        float spec = specular(uLight, uShininess, uDiffuseness, n)
+          + 0.6 * specular(vec3(1.0, 1.0, -1.0), uShininess * 0.6, uDiffuseness * 0.5, n);
+        color += spec * (uBackside > 0.5 ? 0.35 : 1.0);
+        float fresnel = pow(1.0 + dot(eye, n), uFresnelPower);
+        color = mix(color, vec3(1.0), fresnel * (uBackside > 0.5 ? 0.25 : 0.55));
+        color += vec3(0.004, 0.005, 0.007);
+        gl_FragColor = vec4(color, 1.0);
+#include <colorspace_fragment>
+      }
+    `;
+
+    function createGlassMaterial(backside) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uTexture: { value: backside ? rtBack.texture : rtFront.texture },
+          uResolution: { value: new THREE.Vector2(1, 1) },
+          uBackside: { value: backside ? 1 : 0 },
+          uIorR: { value: 1.15 },
+          uIorY: { value: 1.16 },
+          uIorG: { value: 1.18 },
+          uIorC: { value: 1.22 },
+          uIorB: { value: 1.22 },
+          uIorP: { value: 1.22 },
+          uRefractPower: { value: backside ? 0.22 : 0.30 },
+          uChromatic: { value: 0.5 },
+          uSaturation: { value: 1.08 },
+          uShininess: { value: 90.0 },
+          uDiffuseness: { value: 0.02 },
+          uFresnelPower: { value: 5.0 },
+          uLight: { value: new THREE.Vector3(-1, 1, 1) },
+        },
+        vertexShader,
+        fragmentShader,
+        side: backside ? THREE.BackSide : THREE.FrontSide,
+      });
+    }
+    const backMaterial = createGlassMaterial(true);
+    const frontMaterial = createGlassMaterial(false);
+
+    function layout() {
+      width = Math.max(1, hero.clientWidth);
+      height = Math.max(1, hero.clientHeight);
+      mobile = width < 768 || width / height < 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
+      rtBack.setSize(buffer.x, buffer.y);
+      rtFront.setSize(buffer.x, buffer.y);
+      backMaterial.uniforms.uResolution.value.copy(buffer);
+      frontMaterial.uniforms.uResolution.value.copy(buffer);
+      const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 10;
+      const visW = visH * camera.aspect;
+      const sx = mobile ? 0.5 : 0.517;
+      const sy = mobile ? 0.45 : 0.488;
+      pivot.position.set((sx - 0.5) * visW, (0.5 - sy) * visH, 0);
+      const px = Math.min(height * 0.44, width * (mobile ? 0.45 : 0.29));
+      pivot.scale.setScalar((px / height) * visH);
+      drawHeadline();
+    }
+
+    const geometryNormalization = geometry => {
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
+      const centre = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      geometry.translate(-centre.x, -centre.y, -centre.z);
+      const scale = 1 / Math.max(size.x, size.y, size.z);
+      geometry.scale(scale, scale, scale);
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+      return geometry;
+    };
+
+    async function loadModel() {
+      const MODEL_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260929_212926_92423081-b0e4-4f5a-b650-14af6c05c058.glb';
+      let geometry;
+      let timer;
+      const gltf = await Promise.race([
+        new GLTFLoader().loadAsync(MODEL_URL).catch(() => null),
+        new Promise(resolve => { timer = window.setTimeout(() => resolve(null), 30000); }),
+      ]);
+      window.clearTimeout(timer);
+      try {
+        if (gltf) {
+          const geometries = [];
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(object => {
+            if (!object.isMesh) return;
+            let part = object.geometry.clone();
+            part.deleteAttribute('uv');
+            part.deleteAttribute('color');
+            part.deleteAttribute('tangent');
+            part = mergeVertices(part, 1e-4);
+            part.computeVertexNormals();
+            part.applyMatrix4(object.matrixWorld);
+            geometries.push(part);
+          });
+          if (geometries.length) geometry = mergeGeometries(geometries, false);
+          if (!geometry) geometries.forEach(part => part.dispose());
+        }
+      } catch {
+        geometry = undefined;
+      }
+      if (!geometry) geometry = new RoundedBoxGeometry(1, 1, 1, 8, 0.12);
+      const cube = new THREE.Mesh(geometryNormalization(geometry), frontMaterial);
+      spinner.add(cube);
+      loader.dataset.modelSource = gltf && geometry ? 'remote-glb' : 'fallback';
+      loader.classList.add('done');
+      return cube;
+    }
+
+    let cube = null;
+    loadModel().then(loadedCube => { cube = loadedCube; });
+    layout();
+    window.addEventListener('resize', layout, { passive: true });
+    document.fonts.addEventListener('loadingdone', drawHeadline);
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let lastMove = 0;
+    let velocityX = 0;
+    let velocityY = 0;
+    let lastInteraction = -Infinity;
+    let spinRemaining = 0;
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    const xAxis = new THREE.Vector3(1, 0, 0);
+    const rotation = new THREE.Quaternion();
+
+    function rotate(horizontal, vertical) {
+      rotation.setFromAxisAngle(yAxis, horizontal);
+      spinner.quaternion.premultiply(rotation);
+      rotation.setFromAxisAngle(xAxis, vertical);
+      spinner.quaternion.premultiply(rotation);
+      spinner.quaternion.normalize();
+    }
+
+    function spin(direction) {
+      spinRemaining += direction * Math.PI / 2;
+      velocityX = 0;
+      velocityY = 0;
+      lastInteraction = performance.now();
+    }
+    document.getElementById('prev').addEventListener('click', () => spin(-1));
+    document.getElementById('next').addEventListener('click', () => spin(1));
+    const dots = [...document.querySelectorAll('.dot')];
+    dots.forEach(dot => dot.addEventListener('click', () => {
+      dots.forEach(item => {
+        item.classList.toggle('active', item === dot);
+        item.setAttribute('aria-pressed', String(item === dot));
+      });
+    }));
+    canvas.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        spin(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastMove = performance.now();
+      lastInteraction = lastMove;
+      velocityX = 0;
+      velocityY = 0;
+      spinRemaining = 0;
+      canvas.classList.add('dragging');
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      const elapsed = Math.max(now - lastMove, 1);
+      velocityX = dx * 0.008 * (16.67 / elapsed);
+      velocityY = dy * 0.008 * (16.67 / elapsed);
+      rotate(dx * 0.008, dy * 0.008);
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastMove = now;
+      lastInteraction = now;
+    });
+    function finishDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      lastInteraction = performance.now();
+      canvas.classList.remove('dragging');
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    }
+    canvas.addEventListener('pointerup', finishDrag);
+    canvas.addEventListener('pointercancel', finishDrag);
+    canvas.addEventListener('lostpointercapture', event => {
+      if (dragging) finishDrag(event);
+    });
+
+    await Promise.race([
+      Promise.all([document.fonts.load('800 100px Poppins'), document.fonts.ready]),
+      new Promise(resolve => setTimeout(resolve, 2500)),
+    ]);
+    drawHeadline();
+    layout();
+    let previousTime = performance.now();
+    let contextLost = false;
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      contextLost = true;
+      loader.textContent = '3D paused — reload to restore';
+      loader.classList.remove('done');
+    });
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      if (contextLost) return;
+      const dt = Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      const frame = dt * 60;
+      if (!dragging) {
+        if (Math.abs(spinRemaining) > 0.0005) {
+          const step = spinRemaining * Math.min(1, 0.09 * frame);
+          rotate(step, 0);
+          spinRemaining -= step;
+        } else {
+          spinRemaining = 0;
+          rotate(velocityX * frame, velocityY * frame);
+          const damping = Math.pow(0.94, frame);
+          velocityX *= damping;
+          velocityY *= damping;
+        }
+        const idleBlend = Math.max(0, Math.min(1, (time - lastInteraction - 600) / 1000));
+        rotate(0.0035 * frame * idleBlend, 0.0012 * frame * idleBlend);
+      }
+      if (!cube) return;
+      cube.material = backMaterial;
+      renderer.autoClear = true;
+      renderer.setRenderTarget(rtBack);
+      renderer.render(bgScene, bgCamera);
+      renderer.setRenderTarget(rtFront);
+      renderer.render(bgScene, bgCamera);
+      renderer.autoClear = false;
+      renderer.render(scene, camera);
+      cube.material = frontMaterial;
+      renderer.autoClear = true;
+      renderer.setRenderTarget(null);
+      renderer.render(bgScene, bgCamera);
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+      renderer.autoClear = true;
+    }
+    requestAnimationFrame(animate);
+  } catch (error) {
+    console.error('Design World could not initialize:', error);
+    loader.textContent = '3D scene unavailable';
+  }
+})();
+</script>

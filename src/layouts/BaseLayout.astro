@@ -5,15 +5,18 @@ import { isDemo, type Locale, type ProfileContent } from '../data/profile';
 interface Props {
   locale: Locale;
   content: ProfileContent;
+  theme?: 'minimal' | 'design-world';
 }
 
-const { locale, content } = Astro.props;
+const { locale, content, theme = 'minimal' } = Astro.props;
+const designWorld = theme === 'design-world';
 const baseUrl = import.meta.env.BASE_URL;
 const homeUrl = baseUrl;
 const languageUrl = locale === 'zh' ? `${baseUrl}en/` : baseUrl;
 const alternateLocale = locale === 'zh' ? 'en' : 'zh-CN';
 const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\//, '')}`;
 const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).href : path;
+const pageTitle = designWorld ? 'Design World — Explore New Ideas' : `${content.title}${isDemo ? ' · Preview' : ''}`;
 ---
 <!doctype html>
 <html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
@@ -21,7 +24,7 @@ const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).hr
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={content.description} />
-    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="theme-color" content={designWorld ? '#000000' : '#f4f3ed'} />
     <meta name="generator" content={Astro.generator} />
     {isDemo && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href={assetUrl('favicon.svg')} />
@@ -30,16 +33,23 @@ const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).hr
     <link rel="alternate" hreflang="x-default" href={localizedUrl(baseUrl)} />
     {Astro.site && <link rel="canonical" href={localizedUrl(Astro.url.pathname)} />}
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={content.title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={content.description} />
     <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
-    <title>{content.title}{isDemo ? ' · Preview' : ''}</title>
+    <title>{pageTitle}</title>
+    {designWorld && <>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+      <script is:inline type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+      <style is:inline>html{background:#000}</style>
+    </>}
     <style is:inline>html{scroll-behavior:smooth}</style>
   </head>
-  <body>
+  <body class={designWorld ? 'design-world' : undefined}>
     <a class="skip-link" href="#main-content">{content.skipLink}</a>
-    {isDemo && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
-    <header class="site-header container" id="top">
+    {isDemo && !designWorld && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
+    {!designWorld && <header class="site-header container" id="top">
       <a class="wordmark" href={homeUrl} aria-label={`${content.name} — ${content.homeLabel}`}><span class="wordmark-symbol">v.</span><span class="wordmark-name">{content.name}</span></a>
       <nav class="site-nav" aria-label={content.navLabel}>
         <a href={`${homeUrl}#work`}>{content.nav.work}</a>
@@ -50,15 +60,17 @@ const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).hr
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9S9.7 5.5 12 3Z"/></svg>
         <span>{content.languageShort}</span>
       </a>
-    </header>
+    </header>}
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
+    {isDemo && designWorld && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
     <footer class="site-footer container">
       <div class="footer-top">
         <span class="wordmark-symbol">v.</span>
         <p>{content.footer.note}</p>
-        <a class="back-to-top" href="#top">{content.footer.backToTop}<span aria-hidden="true"> ↑</span></a>
+        {designWorld && <a class="language-switch footer-language" href={languageUrl} hreflang={alternateLocale} lang={alternateLocale} aria-label={`${content.languageLabel}: ${content.languageShort}`}>{content.languageShort}</a>}
+        <a class="back-to-top" href={designWorld ? '#hero' : '#top'}>{content.footer.backToTop}<span aria-hidden="true"> ↑</span></a>
       </div>
       <div class="footer-bottom">
         <span>© {new Date().getFullYear()} {content.name}</span>
