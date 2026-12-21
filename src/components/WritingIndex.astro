@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleList from './ArticleList.astro';
+import { profile, type Locale } from '../data/profile';
+import { articles, localize, writingRepo } from '../data/writing';
+import Arrow from './Arrow.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = profile[locale].writing;
+const home = import.meta.env.BASE_URL + (locale === 'zh' ? '' : 'en/');
+const groups = [...new Set(articles.map(item => item.group))].map((group, index) => {
+  const entries = articles.filter(item => item.group === group);
+  return {
+    entries, title: localize(entries[0], locale).group,
+    id: ({
+      '实践与复盘': 'experiments', '开发工具与工程方法': 'engineering',
+      '大模型是怎么炼成的': 'models', '新文章': 'recent',
+    } as Record<string, string>)[group] || 'group-' + index,
+  };
+});
+---
+<BaseLayout locale={locale} page="writing" title={`拾级日记 · ${copy.archive} — ${profile[locale].name}`} description={copy.intro}>
+  <div class="container index">
+    <a class="back" href={home + '#writing'}>← {copy.back}</a>
+    <h1><span lang="zh-CN">{copy.heading}</span><small class="mono">({articles.length})</small></h1>
+    <p class="section-description">{copy.intro}</p>
+    <nav aria-label={copy.archive} class="contents">
+      {groups.map(group => <a href={'#' + group.id}>{group.title} <span aria-hidden="true">↓</span></a>)}
+    </nav>
+    {groups.map((group, index) => (
+      <section id={group.id} aria-labelledby={'title-' + group.id}>
+        <h2 class="eyebrow" id={'title-' + group.id}><span class="mono">{String(index + 1).padStart(2, '0')}</span>{group.title}</h2>
+        <ArticleList entries={group.entries} locale={locale} archive />
+      </section>
+    ))}
+    <div class="section-more">
+      <a class="text-link" href={import.meta.env.BASE_URL + 'rss.xml'}>{locale === 'zh' ? '订阅 RSS' : 'RSS feed'}<Arrow /></a>
+      <a class="text-link muted" target="_blank" rel="noreferrer" href={writingRepo + '/README.md'}>{copy.onGithub}<Arrow /></a>
+    </div>
+  </div>
+</BaseLayout>
+<style>
+  .index { padding-block: clamp(2rem, 5vw, 5rem); }
+  .back, .contents a { display: inline-flex; gap: .65rem; align-items: center; min-height: 44px; font-size: .91rem; color: var(--muted); }
+  .back:hover, .contents a:hover { color: var(--accent); }
+  h1 { margin-top: 1.6rem; font-size: clamp(3rem, 6vw, 5.5rem); letter-spacing: -.04em; }
+  small { font-size: .23em; font-weight: 400; vertical-align: super; margin-left: .7em; color: var(--muted); letter-spacing: 0; }
+  .contents { display: flex; flex-wrap: wrap; gap: .25rem clamp(1.5rem, 3vw, 3rem); margin-top: 2rem; }
+  .contents a { border-bottom: 1px solid #666; color: var(--ink); }
+  section { padding-top: 4rem; }
+  .section-more { gap: 1rem 2.5rem; flex-wrap: wrap; }
+  h2.eyebrow { font-size: clamp(1.45rem, 2.5vw, 2rem); margin-bottom: 1.5rem; letter-spacing: -.025em; font-weight: 500; }
+  h2.eyebrow .mono { font-weight: 400; color: var(--accent); }
+  @media (max-width: 40rem) {
+    .contents { align-items: start; flex-direction: column; margin-top: 1.5rem; }
+    section { padding-top: 2.5rem; }
+    h2.eyebrow { margin-bottom: 1rem; }
+  }
+</style>

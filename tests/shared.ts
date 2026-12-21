@@ -1,3 +1,3 @@
-// Browser tests intentionally use Playwright's standard isolated context.
-// The hero's JavaScript, font, and GLB URLs are real external dependencies.
+// Each test uses an isolated browser context. Only the rotatable glass model
+// needs a remote request. The other pages and all article images build locally.
 export { test, expect } from '@playwright/test';

@@ -1,0 +1,107 @@
+---
+import { profile, type Locale } from '../data/profile';
+import type { Project } from '../data/projects';
+import Arrow from './Arrow.astro';
+import ZoomImage from './ZoomImage.astro';
+interface Props { locale: Locale; project: Project; index: number }
+
+const { locale, project, index } = Astro.props;
+const work = profile[locale].work;
+const base = import.meta.env.BASE_URL;
+const demo = project.demoUrl.startsWith('https:') ? project.demoUrl : base + project.demoUrl;
+const dialogId = 'demo-' + project.id;
+const number = String(index + 1).padStart(2, '0');
+---
+<article class={`project ${project.id}`} id={project.id} aria-labelledby={project.id + '-title'}>
+  <a class="project-visual" href={demo} aria-label={project.title + ' · ' + project.action} tabindex="-1" aria-hidden="true">
+    <img src={base + project.image} alt={project.alt} width={project.width} height={project.height} loading="lazy" decoding="async" />
+    <span class="open-visual"><Arrow /></span>
+  </a>
+  <div class="project-copy">
+    <p class="project-meta"><span class="mono">{number}</span><span class="dash"></span>{project.category}</p>
+    <h3 id={project.id + '-title'}>{project.title}</h3>
+    <p class="project-summary">{project.summary}</p>
+    <p class="project-description">{project.description}</p>
+    <ul class="project-topics" aria-label={locale === 'zh' ? '使用技术' : 'Built with'}>
+      {project.topics.map(topic => <li>{topic}</li>)}
+    </ul>
+    <div class="project-links">
+      <a class="text-link demo-link" href={demo} aria-label={project.title + ' · ' + project.action}>{project.action}<Arrow /></a>
+      <a class="text-link muted" href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={project.title + ' · ' + work.source}>{work.source}<Arrow /></a>
+    </div>
+  </div>
+  {project.steps && (
+    <dialog id={dialogId} aria-labelledby={dialogId + '-title'} class="walkthrough">
+      <div class="dialog-top">
+        <span id={dialogId + '-title'}>{project.title} <span class="muted">/ {work.demo}</span></span>
+        <form method="dialog">
+          <button class="icon-button" aria-label={work.close} type="submit" autofocus>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="slides" aria-live="polite" aria-atomic="true">
+        {project.steps.map((step, i) => (
+          <figure data-slide hidden={i > 0}>
+            <ZoomImage label={work.zoom}>
+              <img data-src={base + 'images/projects/' + project.id + '-' + (i + 1) + '.webp'} alt="" width={project.width} height={project.height} />
+            </ZoomImage>
+            <figcaption><span class="mono">{i + 1} / {project.steps!.length}</span><span>{step}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="dialog-bottom">
+        <a class="text-link muted" href={demo} target="_blank" rel="noreferrer">{work.original}<Arrow /></a>
+        <div class="step-buttons">
+          <button type="button" class="step-prev">{work.prev}</button>
+          <button type="button" class="step-next" data-next={work.next} data-restart={work.restart}>{work.next}</button>
+        </div>
+      </div>
+    </dialog>
+  )}
+</article>
+<script>
+  document.querySelectorAll<HTMLDialogElement>('.walkthrough').forEach(dialog => {
+    if (!dialog.showModal) return;
+    const slides = Array.from(dialog.querySelectorAll<HTMLElement>('[data-slide]'));
+    const prev = dialog.querySelector<HTMLButtonElement>('.step-prev')!;
+    const next = dialog.querySelector<HTMLButtonElement>('.step-next')!;
+    let current = 0;
+    function show(index: number) {
+      const focusedImage = slides[current].contains(document.activeElement);
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        if (i !== current) slide.querySelector<HTMLButtonElement>('.zoom-image[aria-pressed=true]')?.click();
+        slide.hidden = i !== current;
+        const img = slide.querySelector('img')!;
+        if ((i === current || i === current + 1) && !img.hasAttribute('src')) img.src = img.dataset.src!;
+      });
+      if (current === 0 && document.activeElement === prev) next.focus({ preventScroll: true });
+      prev.disabled = current === 0;
+      next.textContent = current === slides.length - 1 ? next.dataset.restart! : next.dataset.next!;
+      if (focusedImage) slides[current].querySelector('button')?.focus({ preventScroll: true });
+    }
+    dialog.closest('article')!.querySelectorAll<HTMLAnchorElement>('.project-visual, .demo-link').forEach(link => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.setAttribute('aria-controls', dialog.id);
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        show(0);
+        dialog.showModal();
+      });
+    });
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') event.preventDefault();
+      if (event.key === 'ArrowLeft' && current > 0) show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+  });
+</script>

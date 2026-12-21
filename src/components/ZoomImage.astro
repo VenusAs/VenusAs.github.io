@@ -1,0 +1,46 @@
+---
+interface Props { label: string }
+---
+<div class="zoom-box">
+  <div class="zoom-viewport">
+    <button type="button" class="zoom-image" aria-label={Astro.props.label} aria-pressed="false">
+      <slot />
+      <span class="zoom-indicator" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.zoom-image').forEach(button => {
+    const viewport = button.parentElement!;
+    const image = button.querySelector('img')!;
+    function reset() {
+      button.setAttribute('aria-pressed', 'false');
+      viewport.style.height = '';
+      viewport.scrollTo(0, 0);
+    }
+    button.addEventListener('click', event => {
+      if (button.getAttribute('aria-pressed') === 'true') return reset();
+      const rect = image.getBoundingClientRect();
+      const x = event.detail ? (event.clientX - rect.left) / rect.width : .5;
+      const y = event.detail ? (event.clientY - rect.top) / rect.height : .5;
+      viewport.style.height = viewport.clientHeight + 'px';
+      button.setAttribute('aria-pressed', 'true');
+      // Keep the detail the visitor chose in view when zooming to native size.
+      viewport.scrollLeft = x * image.offsetWidth - viewport.clientWidth / 2;
+      viewport.scrollTop = y * image.offsetHeight - viewport.clientHeight / 2;
+    });
+    button.closest('dialog')!.addEventListener('close', reset);
+  });
+</script>
+<style>
+  .zoom-box { position: relative; }
+  .zoom-viewport { overflow: auto; max-height: var(--zoom-height, 58svh); overscroll-behavior: contain; }
+  .zoom-image { display: block; width: 100%; cursor: zoom-in; }
+  .zoom-image:focus-visible { outline-offset: -3px; }
+  .zoom-image[aria-pressed=true] { width: max-content; min-width: 100%; cursor: zoom-out; }
+  .zoom-image[aria-pressed=true] :global(img) { width: auto; height: auto; max-width: none; max-height: none; margin: auto; }
+  .zoom-indicator { position: absolute; display: grid; place-items: center; bottom: .6rem; right: .6rem; width: 2rem; height: 2rem; border: 1px solid #ffffff50; border-radius: 50%; background: #111c; color: white; pointer-events: none; }
+  .zoom-indicator::before, .zoom-indicator::after { content: ''; grid-area: 1 / 1; width: .85rem; height: 1.5px; background: currentColor; }
+  .zoom-indicator::after { transform: rotate(90deg); }
+  .zoom-image[aria-pressed=true] .zoom-indicator::after { display: none; }
+</style>

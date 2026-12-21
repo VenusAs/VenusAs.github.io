@@ -1,0 +1,120 @@
+{
+  "featured": [
+    "agent-evaluation",
+    "rag",
+    "lora",
+    "token"
+  ],
+  "articles": [
+    {
+      "slug": "agent-evaluation",
+      "title": "全程零报错却把事办错，如何搭一套能管住 Agent 的评测体系？",
+      "url": "https://mp.weixin.qq.com/s/Y3_DNUcz5JPgkKqhRUI_YA",
+      "date": "2026-12-20T11:16",
+      "english": "How to evaluate an agent that runs without errors but gets the job wrong",
+      "summary": "一份昨天的经营简报，图表和结论都齐了，取数日期却填成了今天。怎么让评测把这类错误找出来？",
+      "tag": "Agent 评测",
+      "group": "实践与复盘"
+    },
+    {
+      "slug": "rag",
+      "title": "由三种部署方式切入，谈谈 RAG 的来路与归宿",
+      "url": "https://mp.weixin.qq.com/s/naQkNNrh-M1amsX5sO-dvg",
+      "date": "2026-12-10T00:37",
+      "english": "Dify, WeKnora, or a custom RAG stack? Lessons from the same 20 questions",
+      "summary": "同一批资料、同样 20 道题，三个方案的成绩打成平手。接下来该看部署、业务接入，还是日后的维护？",
+      "tag": "企业知识库",
+      "group": "实践与复盘"
+    },
+    {
+      "slug": "model-selection",
+      "title": "从写作到交互页面，六组测试记录里的模型选择",
+      "url": "https://mp.weixin.qq.com/s/f5yWSLddLRleB58DHevkOQ",
+      "date": "2026-12-08T09:41",
+      "english": "How I choose a model for six everyday tasks",
+      "summary": "一张交互页面得了满分，打开却是黑屏。除了分数和耗时，我还想知道，改几次才能真正交付？",
+      "tag": "模型选型",
+      "group": "实践与复盘"
+    },
+    {
+      "slug": "lora",
+      "title": "拿游戏显卡试水LoRA训练，把Qwen3-4B训成废话文学模型",
+      "url": "https://mp.weixin.qq.com/s/LcL0gPzGs6jUNEOjiBibsw",
+      "date": "2026-12-06T08:52",
+      "english": "Teaching Qwen3-4B to talk in circles on a gaming GPU",
+      "summary": "一张游戏显卡，700 条样本，训练用了 2 分 23 秒。再问一次冰箱里的剩饭能不能吃，回答从 792 字缩到了 36 字。",
+      "tag": "本地微调",
+      "group": "实践与复盘"
+    },
+    {
+      "slug": "ide-to-ade",
+      "title": "从 IDE 到 ADE，开发工具四十年的重心转移",
+      "url": "https://mp.weixin.qq.com/s/O9Bk6QwZLbZhhqC67cCMGQ",
+      "date": "2026-12-06T00:32",
+      "english": "From IDEs to agent workspaces, four decades of developer tools",
+      "summary": "两个 Agent 在同一个目录里同时改代码，会发生什么？从工作区隔离说起，看看开发工具怎样支持并行任务。",
+      "tag": "开发工具",
+      "group": "开发工具与工程方法"
+    },
+    {
+      "slug": "ai-engineering",
+      "title": "看懂 AI 应用从 PE 到 GE 的五次工程进化",
+      "url": "https://mp.weixin.qq.com/s/wx72KqCMc-Z4vTxLwAtEBg",
+      "date": "2026-12-01T11:06",
+      "english": "Five layers of AI engineering, from prompts to graphs",
+      "summary": "电商平台刚发布新版本，结账报错率就突然上升。以这次假想故障为例，看看多个 Agent 怎么分工、排查和复核。",
+      "tag": "AI 应用工程",
+      "group": "开发工具与工程方法"
+    },
+    {
+      "slug": "token",
+      "title": "能读几万字的 AI，为什么数不清“strawberry”里有几个 r？",
+      "url": "https://mp.weixin.qq.com/s/RBDxTgI_xq_ZIcSVzlksBw",
+      "date": "2026-11-30T00:44",
+      "english": "Why can an AI read thousands of words but miscount the r’s in “strawberry”?",
+      "summary": "人看到的是十个字母，模型收到的却可能只有几个编号。把单词拆开，数 r 的难度就变了。",
+      "tag": "Token",
+      "group": "大模型是怎么炼成的"
+    },
+    {
+      "slug": "transformer",
+      "title": "文字全被切成编号，Transformer怎么就看懂一整段话了？",
+      "url": "https://mp.weixin.qq.com/s/nSn2SiuNpsyPXiRljfEYgA",
+      "date": "2026-11-30T08:56",
+      "english": "How a Transformer uses context to make sense of a sentence",
+      "summary": "“吃了一个苹果”和“买了一部苹果”里的苹果有什么区别？顺着注意力的计算过程，看上下文怎样改变词义。",
+      "tag": "Transformer",
+      "group": "大模型是怎么炼成的"
+    },
+    {
+      "slug": "pretraining",
+      "title": "大模型的预训练，怎么只靠“文字接龙”就学会了写代码和推理？",
+      "url": "https://mp.weixin.qq.com/s/hB1lE0qRSFVq0wgdG2MNeA",
+      "date": "2026-11-30T09:00",
+      "english": "What can a model learn from predicting the next token?",
+      "summary": "把“牛顿看到苹果从树上掉下来”遮住一半，模型猜错了怎么办？跟着一次预测，看看训练信号从哪里来。",
+      "tag": "预训练",
+      "group": "大模型是怎么炼成的"
+    },
+    {
+      "slug": "rlhf",
+      "title": "RLHF怎么教大模型“懂分寸”，又为什么让它染上“讨好型人格”？",
+      "url": "https://mp.weixin.qq.com/s/cWmYxw07NwRS9GqyRXc3uw",
+      "date": "2026-11-30T09:02",
+      "english": "How human feedback can teach a model to flatter us",
+      "summary": "两段回答摆在面前，哪一段更让人满意？一个看似简单的选择，可能让模型学会迎合。",
+      "tag": "后训练",
+      "group": "大模型是怎么炼成的"
+    },
+    {
+      "slug": "hallucination",
+      "title": "为什么AI宁可瞎编也不说“不知道”？看懂大模型“幻觉”与三次进化",
+      "url": "https://mp.weixin.qq.com/s/IoWytU1Wt0Wexvx0Jlq4Zw",
+      "date": "2026-11-30T09:07",
+      "english": "Why models invent answers and what helps them get the facts right",
+      "summary": "模型缺资料、推理出错、算错数，分别该怎么办？把检索、推理和工具调用放在一起看。",
+      "tag": "幻觉",
+      "group": "大模型是怎么炼成的"
+    }
+  ]
+}

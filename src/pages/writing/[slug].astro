@@ -1,0 +1,97 @@
+---
+import type { MarkdownInstance } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
+import ZoomImage from '../../components/ZoomImage.astro';
+import { articles } from '../../data/writing';
+import '../../styles/reader.css';
+
+export function getStaticPaths() {
+  return articles.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: { index },
+  }));
+}
+
+interface Props { index: number }
+const { index } = Astro.props;
+const entry = articles[index];
+const posts = import.meta.glob<MarkdownInstance<Record<string, never>>>('../../../github-profile/writing/*.md');
+const { Content, getHeadings } = await posts['../../../github-profile/writing/' + entry.slug + '.md']();
+const sections = getHeadings().filter(item => item.depth === 2);
+const previous = articles[index - 1];
+const next = articles[index + 1];
+const archive = import.meta.env.BASE_URL + 'writing/';
+---
+<BaseLayout locale="zh" page="article" title={entry.title + ' — 拾级日记'} description={entry.summary} date={entry.date}>
+  <article class="container reader">
+    <header class="reader-header">
+      <a class="reader-back" href={archive}>← 拾级日记</a>
+      <h1>{entry.title}</h1>
+      <div class="byline">
+        <span>孙启明</span>
+        <time class="mono" datetime={entry.date}>{entry.date.replaceAll('-', '.')}</time>
+        <a href={entry.url} target="_blank" rel="noreferrer">微信原文<Arrow /></a>
+        <a href={entry.github} target="_blank" rel="noreferrer">GitHub<Arrow /></a>
+      </div>
+    </header>
+    <aside class="reader-aside" aria-label="本篇导航">
+      {sections.length > 1 && <details class="chapter-list" open>
+        <summary>本篇目录</summary>
+        <ol>{sections.map(item => <li><a href={'#' + item.slug}>{item.text}</a></li>)}</ol>
+      </details>}
+      <a class="reader-back" href={archive}>全部文章 →</a>
+    </aside>
+    <div class="prose"><Content /></div>
+    <nav class="neighbors" aria-label="其他文章">
+      {previous && <a href={archive + previous.slug + '/'}><span>← 上一篇</span>{previous.title}</a>}
+      {next && <a href={archive + next.slug + '/'} class="next-article"><span>下一篇 →</span>{next.title}</a>}
+    </nav>
+  </article>
+  <dialog class="image-viewer" aria-label="放大查看配图">
+    <form method="dialog"><button type="submit" aria-label="关闭大图">×</button></form>
+    <ZoomImage label="查看原图"><img alt="" /></ZoomImage>
+  </dialog>
+</BaseLayout>
+<script>
+  const chapters = document.querySelector<HTMLDetailsElement>('.chapter-list');
+  const compact = matchMedia('(max-width: 64rem)');
+  if (chapters) {
+    chapters.open = !compact.matches;
+    compact.addEventListener('change', () => { chapters.open = !compact.matches; });
+    const contents = Array.from(chapters.querySelectorAll('a'));
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2'));
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = headings.indexOf(entry.target as HTMLElement);
+        contents.forEach((link, i) => {
+          if (i === index) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+    }, {rootMargin: '0px 0px -65% 0px'});
+    headings.forEach(title => observer.observe(title));
+  }
+  const viewer = document.querySelector<HTMLDialogElement>('.image-viewer')!;
+  if (viewer.showModal) {
+    const large = viewer.querySelector('img')!;
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach(img => {
+      const open = document.createElement('button');
+      open.className = 'expand-photo';
+      open.type = 'button';
+      open.setAttribute('aria-haspopup', 'dialog');
+      open.setAttribute('aria-label', '放大查看 ' + img.alt);
+      img.replaceWith(open);
+      open.append(img);
+      open.addEventListener('click', () => {
+        large.src = img.currentSrc || img.src;
+        large.alt = img.alt;
+        viewer.showModal();
+      });
+    });
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+  }
+</script>

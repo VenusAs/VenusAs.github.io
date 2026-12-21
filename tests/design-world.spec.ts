@@ -1,82 +1,96 @@
 import { test, expect } from './shared';
 
-test('loads the specified remote GLB and initializes WebGL without shader errors', async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors: string[] = [];
-  const modelStatuses: number[] = [];
+test('real GLB, local Poppins and WebGL work after portrait and landscape resizes', async ({page}) => {
+  test.setTimeout(80_000);
+  const errors:string[] = [];
+  const statuses:number[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
+  page.on('console', msg => {
+    if (msg.type() === 'error' || /GL_INVALID|Shader Error/i.test(msg.text())) errors.push(msg.text());
   });
   page.on('response', response => {
-    if (response.url().endsWith('.glb')) modelStatuses.push(response.status());
+    if (response.url().endsWith('.glb')) statuses.push(response.status());
   });
-  await page.setViewportSize({ width: 1440, height: 806 });
+  await page.setViewportSize({width:390,height:844});
   await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 60_000 });
-  await expect(page.locator('#loader')).toHaveAttribute('data-model-source', 'remote-glb');
-  expect(modelStatuses).toContain(200);
-  const canvas = page.locator('#scene');
-  expect(await canvas.evaluate(element => ({ width: element.width, height: element.height, webgl: !!element.getContext('webgl2') }))).toEqual({ width: 1440, height: 806, webgl: true });
-  await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('800 100px Poppins'))).toBe(true);
+  await expect(page.locator('#scene-frame')).toHaveAttribute('data-source','remote-glb',{timeout:30000});
+  expect(statuses).toContain(200);
+  await expect(page.locator('#motion')).toHaveClass(/paused/);
+  expect(await page.evaluate(() => document.fonts.check('800 100px Poppins'))).toBeTruthy();
+  for (const [width,height] of [[390,844],[844,390],[1440,806],[768,1024],[320,640]]) {
+    await page.setViewportSize({width,height});
+    const canvas = page.locator('#scene');
+    await expect.poll(() => canvas.evaluate(node => {
+      const el = node as HTMLCanvasElement;
+      return !!el.getContext('webgl2') && el.clientWidth === el.width && el.clientHeight === el.height;
+    })).toBeTruthy();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const state = await page.evaluate(() => ({
+      nav:document.querySelector('.nav')!.getBoundingClientRect().bottom,
+      controls:document.querySelector('.arrows')!.getBoundingClientRect().top,
+      touch:getComputedStyle(document.querySelector('#scene')!).touchAction,
+    }));
+    expect(state.controls).toBeGreaterThan(state.nav);
+    expect(state.touch).toContain('pan-y');
+  }
   expect(errors).toEqual([]);
 });
 
-test('supports drag, arrow controls, dots, keyboard rotation, and portfolio navigation', async ({ page }) => {
-  test.setTimeout(120_000);
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 60_000 });
-  const canvas = page.locator('#scene');
+test('drag, keyboard, presets and motion toggle work together',async({page})=>{
+  test.setTimeout(70_000);
+  await page.setViewportSize({width: 960,height:720});
+  await page.goto('/en/');
+  await expect(page.locator('#scene-frame')).toHaveClass(/ready/,{timeout:30000});
+  const canvas=page.locator('#scene');
+  const active=page.locator('.dot[aria-pressed="true"]');
+  await expect(active).toHaveAccessibleName('Cube view 2');
+  const initial = await canvas.screenshot();
   await canvas.focus();
   await page.keyboard.press('ArrowRight');
-  await page.locator('.dot').nth(2).click();
-  await expect(page.locator('.dot.active')).toHaveCount(1);
-  await expect(page.locator('.dot').nth(2)).toHaveAttribute('aria-pressed', 'true');
-  const bounds = await canvas.boundingBox();
-  if (!bounds) throw new Error('Canvas bounds are missing');
-  const x = bounds.x + bounds.width * 0.5;
-  const y = bounds.y + bounds.height * 0.48;
-  await page.mouse.move(x, y);
+  await expect(active).toHaveAccessibleName('Cube view 3');
+  await canvas.blur();
+  expect(initial.equals(await canvas.screenshot())).toBeFalsy();
+  await page.locator('#next').click();
+  await expect(active).toHaveAccessibleName('Cube view 1');
+  await page.locator('.dot').nth(1).click();
+  await expect(active).toHaveAccessibleName('Cube view 2');
+  const bounds=await canvas.boundingBox();
+  if (!bounds) throw new Error('Canvas is missing');
+  const x = bounds.x + bounds.width * .5;
+  const y = bounds.y + bounds.height * .5;
+  await page.mouse.move(x,y);
   await page.mouse.down();
-  await page.mouse.move(x + 120, y + 45, { steps: 6 });
+  await page.mouse.move(x+80,y+25,{steps:3});
   await expect(canvas).toHaveClass(/dragging/);
   await page.mouse.up();
   await expect(canvas).not.toHaveClass(/dragging/);
-  await page.locator('#next').click();
-  await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
+  await page.locator('#motion').click();
+  await expect(page.locator('#motion')).toHaveAccessibleName('Pause rotation');
+  await page.locator('#motion').click();
+  await expect(page.locator('#motion')).toHaveAccessibleName('Start rotation');
+  await page.getByRole('link',{name:'Work', exact:true}).click();
   await expect(page).toHaveURL(/#work$/);
-  expect(errors).toEqual([]);
 });
 
-test('uses the rounded-box fallback when the remote model cannot be loaded', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.route('**/*.glb', route => route.abort('failed'));
+test('blocked model requests use the rounded box and keep rotation controls',async({page})=>{
+  await page.route('**/*.glb',route=>route.abort('failed'));
   await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 60_000 });
-  await expect(page.locator('#loader')).toHaveAttribute('data-model-source', 'fallback');
-  expect(await page.locator('#scene').evaluate(element => element.width)).toBe(1440);
+  await expect(page.locator('#scene-frame')).toHaveAttribute('data-source','fallback',{timeout:20000});
+  await expect(page.locator('.arrows')).toBeVisible();
+  await page.locator('#prev').click();
+  await expect(page.locator('.dot').first()).toHaveAttribute('aria-pressed','true');
 });
 
-test('positions mobile controls as specified without horizontal overflow', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 60_000 });
-  const nav = await page.locator('.nav').boundingBox();
-  const arrows = await page.locator('.arrows').boundingBox();
-  const cta = await page.locator('.cta-row').boundingBox();
-  if (!nav || !arrows || !cta) throw new Error('Mobile control bounds are missing');
-  expect(arrows.y).toBeGreaterThan(nav.y + nav.height);
-  expect(Math.abs(cta.y + cta.height - 820)).toBeLessThan(2);
-  const sizes = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
-  expect(sizes.width).toBeLessThanOrEqual(sizes.viewport);
-  await expect(page.locator('.nav-links li:nth-child(2)')).toBeHidden();
-  await page.setViewportSize({ width: 430, height: 844 });
-  await expect(page.locator('.nav-links li:nth-child(2)')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(430);
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+test('WebGL disabled shows just the matching poster without dead controls',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'WebGL2RenderingContext',{value:undefined}));
+  for(const [width,poster] of [[1440,'venus-still.webp'],[390,'venus-mobile-still.webp']] as const) {
+    await page.setViewportSize({width,height:850});
+    await page.goto('/');
+    await expect(page.locator('#scene-frame')).toHaveAttribute('data-source','poster');
+    await expect(page.locator('.controls')).toBeHidden();
+    const src=await page.locator('.poster').evaluate(async (img:HTMLImageElement)=>{await img.decode();return img.currentSrc});
+    expect(src.endsWith(poster)).toBeTruthy();
+    await page.locator('.cta').click();
+    await expect(page.locator('#work-title')).toBeInViewport();
+  }
 });

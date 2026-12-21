@@ -1,120 +1,138 @@
-import { test, expect } from './shared';
-import { mkdir, readFile } from 'node:fs/promises';
+import { expect, test } from './shared';
 
-test('Chinese page has the expected structure and preview safeguards', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveTitle('Design World — Explore New Ideas');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore New Ideas');
-  await expect(page.locator('main section')).toHaveCount(4);
-  await expect(page.locator('.project')).toHaveCount(1);
-  await expect(page.locator('.project h3')).toHaveText('Seed Studio');
-  await expect(page.locator('.project .pending-link')).toHaveCount(0);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-  await expect(page.locator('a[href="#"]')).toHaveCount(0);
-  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', '/en/');
-});
+const github = 'https://github.com/VenusAs';
 
-test('English content is a complete localized page, not browser translation', async ({ page }) => {
-  await page.goto('/en/');
-  await expect(page).toHaveTitle('Design World — Explore New Ideas');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore New Ideas');
-  await expect(page.getByRole('heading', { level: 2, name: 'Work worth caring about.' })).toBeVisible();
-  await expect(page.locator('.project-summary').first()).not.toHaveText('用一句话说清楚这个项目，以及它为什么值得被看见。');
-});
+for (const [route, lang, greeting, projects] of [
+  ['/', 'zh-CN', '嗨，我是孙启明。', ['Seed Studio', 'Biu-Work', '映物 Studio']],
+  ['/en/', 'en', 'Hi, I’m Venus.', ['Seed Studio', 'Biu-Work', 'Yingwu Studio']],
+] as const) {
+  test(`published profile with the three featured projects and public links in ${lang}`, async ({page}) => {
+    await page.goto(route);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(/Venus/);
+    await expect(page.locator('main h1')).toHaveText(greeting);
+    await expect(page.locator('main section')).toHaveCount(5);
+    await expect(page.locator('main h2')).toHaveCount(4);
+    await expect(page.locator('.project h3')).toHaveText([...projects]);
+    await expect(page.locator('#writing .article-list li')).toHaveCount(4);
+    await expect(page.locator('body')).not.toContainText(/待补充|示例文字|Preview mode|20XX|To be added|Design World|Explore New Ideas/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"], a[href="#"], a[href=""]')).toHaveCount(0);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://venusas.github.io' + route);
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href','https://venusas.github.io/en/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://venusas.github.io/images/venus.png');
+    await expect(page.locator('#seed .demo-link')).toHaveAttribute('href', route + 'projects/seed-studio/#demo');
+    await expect(page.locator('#seed .project-links a').last()).toHaveAttribute('href', github + '/PM-dataset-engine');
+    await expect(page.locator('#biu .demo-link')).toHaveAttribute('href', github + '/Biu-Work#demo');
+    await expect(page.locator('#yingwu .demo-link')).toHaveAttribute('href', github + '/yingwu-product-studio/blob/main/media/demo.gif');
+    await expect(page.locator('#about .qa')).toContainText(lang === 'en' ? 'cafeteria' : '公司食堂的菜谱是什么？');
+    await expect(page.locator('#about .project-links a').last()).toHaveAttribute('href', github + '/RAG-enterprise-kb/blob/main/eval_set.json');
+    await expect(page.locator('.contact-email')).toHaveAttribute('href', 'mailto:sunqmpubg@126.com');
+    await expect(page.locator('#contact .text-link')).toHaveAttribute('href', github);
+    await expect(page.locator('.site-footer')).toContainText('孙启明');
+    const loaded = await page.locator('.project-visual img, .poster').evaluateAll(async images => {
+      await Promise.all(images.map(image => {
+        const img = image as HTMLImageElement;
+        img.loading = 'eager';
+        return img.decode();
+      }));
+      return images.length;
+    });
+    expect(loaded).toBe(4);
+  });
 
-test('provided identity and contact links are used without inventing missing details', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.footer-bottom')).toContainText('孙启明 · Venus');
-  await expect(page.locator('.wordmark-symbol').first()).toHaveText('v.');
-  await expect(page.locator('.personal-details dd').first()).toHaveText('AI Builder · AI Product Manager');
-  await expect(page.getByRole('link', { name: 'sunqmpubg@126.com', exact: true })).toHaveAttribute('href', 'mailto:sunqmpubg@126.com');
-  await expect(page.locator('.social-links a')).toHaveAttribute('href', 'https://github.com/VenusAs');
-  await expect(page.locator('.social-links li')).toHaveCount(1);
-  await expect(page.locator('.timeline')).toHaveCount(0);
-  await page.goto('/en/');
-  await expect(page.locator('.footer-bottom')).toContainText('Venus');
-  await expect(page.locator('.social-links a')).toHaveAttribute('href', 'https://github.com/VenusAs');
+  test(`step-by-step walkthroughs are controllable with keyboard and pointer in ${lang}`, async ({page}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(route);
+    for (const [slug, count] of [['biu', 5], ['yingwu', 4]] as const) {
+      const link = page.locator(`#${slug} .demo-link`);
+      await link.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('.step-prev')).toBeDisabled();
+      const zoom = dialog.locator('figure:visible .zoom-image');
+      await dialog.locator('figure:visible img').evaluate((img:HTMLImageElement) => img.decode());
+      await zoom.click();
+      await expect(zoom).toHaveAttribute('aria-pressed','true');
+      expect(await dialog.locator('figure:visible .zoom-viewport').evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();
+      await page.keyboard.press('ArrowRight');
+      await expect(dialog.locator('figure:visible')).toContainText(`2 / ${count}`);
+      await page.keyboard.press('ArrowLeft');
+      await expect(zoom).toHaveAttribute('aria-pressed','false');
+      await dialog.locator('.step-next').click();
+      await dialog.locator('.step-prev').focus();
+      await page.keyboard.press('Enter');
+      await expect(dialog.locator('.step-next')).toBeFocused();
+      for (let i=1; i<=count; i++) {
+        const visible = dialog.locator('figure:visible');
+        await expect(visible).toContainText(`${i} / ${count}`);
+        await visible.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+        if (slug === 'biu' && i === 3) await expect(visible).toContainText('4,650');
+        await dialog.locator('.step-next').click();
+      }
+      await expect(dialog.locator('figure:visible')).toContainText(`1 / ${count}`);
+      expect(await dialog.evaluate(el => el.scrollWidth<=el.clientWidth)).toBeTruthy();
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+      await expect(link).toBeFocused();
+    }
+  });
+}
 
-  for (const file of ['github-profile/README.md', 'github-profile/README.en.md']) {
-    const markdown = await readFile(file, 'utf8');
-    expect(markdown).toContain('Venus');
-    expect(markdown).toContain('https://github.com/VenusAs');
-    expect(markdown).toContain('mailto:sunqmpubg@126.com');
-  }
-});
-
-test('language switch and section navigation work', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('.language-switch').click();
-  await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('link', { name: 'Explore Now' }).click();
-  await expect(page).toHaveURL(/\/en\/#work$/);
-  await expect(page.locator('#work')).toBeInViewport({ ratio: 0.05 });
-  await page.locator('.language-switch').click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:4321\/$/);
-});
-
-test('keyboard navigation, headings, and image loading work', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+test('keyboard shortcut, language switch, section anchors and Seed Studio round trip', async ({page}) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#main-content$/);
-  await expect(page.locator('main h1')).toHaveCount(1);
-  await expect(page.locator('main h2')).toHaveCount(3);
-  for (const image of await page.locator('main img').all()) {
-    await image.scrollIntoViewIfNeeded();
+  await expect(page.locator('#main-content')).toBeFocused();
+  await page.locator('.language-switch').click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await page.locator('.cta').click();
+  await expect(page).toHaveURL(/\/en\/#work$/);
+  await expect(page.locator('#work-title')).toBeInViewport();
+  await page.locator('#seed .demo-link').click();
+  await expect(page).toHaveURL(/\/en\/projects\/seed-studio\/#demo$/);
+  await expect(page.locator('#rate')).toHaveText('83.3%');
+  await page.locator('.back').click();
+  await expect(page).toHaveURL(/\/en\/#work$/);
+  for (const section of ['work','writing','about','contact']) {
+    await page.locator(`.nav-links a[href="#${section}"]`).click();
+    await expect(page.locator(`#${section}-title`)).toBeInViewport();
   }
-  await expect.poll(() => page.locator('main img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
-  expect(errors).toEqual([]);
+  await page.locator('.footer-language').click();
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
 });
 
-test('neither language overflows on mobile, tablet, or desktop', async ({ page }) => {
-  for (const width of [360, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/en/']) {
-      await page.goto(route);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore New Ideas');
-      const sizes = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
-      expect(sizes.document, `${route} at ${width}px should not overflow`).toBeLessThanOrEqual(sizes.viewport);
-    }
-  }
+test('copy the public email and retain the mail link', async ({page,context}) => {
+  await context.grantPermissions(['clipboard-write','clipboard-read']);
+  await page.goto('/#contact');
+  await page.locator('.copy-button').click();
+  await expect(page.locator('.copy-button')).toContainText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('sunqmpubg@126.com');
+  await expect(page.locator('.contact-email')).toHaveAttribute('href','mailto:sunqmpubg@126.com');
 });
 
-test('content remains usable at 320px with 200% text size', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  for (const route of ['/', '/en/']) {
+test('mobile, tablet, desktop and 200% text fit without horizontal scrolling', async ({page}) => {
+  for (const route of ['/', '/en/', '/writing/', '/en/writing/', '/writing/rag/']) {
     await page.goto(route);
+    for (const width of [1440,1024,834,768,430,390,360,320]) {
+      await page.setViewportSize({width, height: 900});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), route + ' at ' + width).toBeLessThanOrEqual(width);
+    }
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-    const sizes = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth }));
-    expect(sizes.document, `${route} at 200% text size should not overflow`).toBeLessThanOrEqual(sizes.viewport);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore New Ideas');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route + ' at 200%').toBeLessThanOrEqual(320);
     await expect(page.locator('.site-footer')).toBeVisible();
   }
 });
 
-test('capture desktop, mobile, and bilingual visual previews', async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
-  await mkdir('artifacts', { recursive: true });
-  await page.setViewportSize({ width: 1440, height: 806 });
+test('JavaScript-free pages retain the name, project links, articles and email', async ({browser}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: {width: 360, height: 740} });
   await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 75_000 });
-  await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await page.screenshot({ path: 'artifacts/design-world-desktop.png' });
-  await page.screenshot({ path: 'artifacts/home-zh-desktop.png', fullPage: true });
-  await page.goto('/en/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 45_000 });
-  await page.screenshot({ path: 'artifacts/home-en-desktop.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page.locator('#loader')).toHaveClass(/done/, { timeout: 45_000 });
-  await page.screenshot({ path: 'artifacts/design-world-mobile.png' });
-  await page.screenshot({ path: 'artifacts/home-zh-mobile.png', fullPage: true });
-  await testInfo.attach('design-world-desktop', { path: 'artifacts/design-world-desktop.png', contentType: 'image/png' });
+  await expect(page.locator('.poster')).toBeVisible();
+  await expect(page.locator('.controls')).toBeHidden();
+  await expect(page.locator('.copy-button')).toBeHidden();
+  await expect(page.locator('.project-links a')).toHaveCount(8);
+  await expect(page.locator('.contact-email')).toBeVisible();
+  await page.locator('.article-title').first().click();
+  await expect(page.locator('.prose h2').first()).toBeVisible();
+  await page.close();
 });

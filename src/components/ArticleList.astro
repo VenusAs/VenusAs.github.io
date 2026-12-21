@@ -1,0 +1,30 @@
+---
+import Arrow from './Arrow.astro';
+import { localize, type Article } from '../data/writing';
+import { profile, type Locale } from '../data/profile';
+
+interface Props { locale: Locale; entries: Article[]; archive?: boolean }
+const { locale, entries, archive = false } = Astro.props;
+const copy = profile[locale].writing;
+const base = import.meta.env.BASE_URL;
+---
+<ol class="article-list">
+  {entries.map(entry => {
+    const article = localize(entry, locale);
+    return (
+      <li>
+        <div class="article-info">
+          <time class="mono" datetime={article.date}>{article.date.replaceAll('-', '.')}</time>
+          <span>{article.tag}</span>
+        </div>
+        <div class="article-copy">
+          <h3>
+            <a class="article-title" href={base + 'writing/' + article.slug + '/'} hreflang="zh-CN">{article.title}</a>
+          </h3>
+          {archive && article.summary && <p>{article.summary}</p>}
+        </div>
+        <a class="wechat" href={article.url} target="_blank" rel="noreferrer" hreflang="zh-CN" aria-label={copy.wechat + ' · ' + article.title}>{copy.wechat}<Arrow /></a>
+      </li>
+    );
+  })}
+</ol>

@@ -1,81 +1,96 @@
 ---
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-700.css';
 import '../styles/global.css';
-import { isDemo, type Locale, type ProfileContent } from '../data/profile';
+import { github, isDemo, profile, type Locale } from '../data/profile';
 
 interface Props {
   locale: Locale;
-  content: ProfileContent;
-  theme?: 'minimal' | 'design-world';
+  page?: 'home' | 'writing' | 'article';
+  title?: string;
+  description?: string;
+  date?: string;
 }
 
-const { locale, content, theme = 'minimal' } = Astro.props;
-const designWorld = theme === 'design-world';
-const baseUrl = import.meta.env.BASE_URL;
-const homeUrl = baseUrl;
-const languageUrl = locale === 'zh' ? `${baseUrl}en/` : baseUrl;
-const alternateLocale = locale === 'zh' ? 'en' : 'zh-CN';
-const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\//, '')}`;
-const localizedUrl = (path: string) => Astro.site ? new URL(path, Astro.site).href : path;
-const pageTitle = designWorld ? 'Design World — Explore New Ideas' : `${content.title}${isDemo ? ' · Preview' : ''}`;
+const { locale, page = 'home', date } = Astro.props;
+const content = profile[locale];
+const { title = content.title, description = content.description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = base + (locale === 'en' ? 'en/' : '');
+const isHome = page === 'home';
+const isArticle = page === 'article';
+const translatedPath = page === 'writing' ? 'writing/' : '';
+const cn = base + translatedPath;
+const en = base + 'en/' + translatedPath;
+const languageUrl = locale === 'zh' ? en : cn;
+const altLang = locale === 'zh' ? 'en' : 'zh-CN';
+const absolute = (path: string) => new URL(path, Astro.site || Astro.url).href;
+const canonical = absolute(Astro.url.pathname);
+const nav = Object.entries(content.nav);
 ---
 <!doctype html>
 <html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={content.description} />
-    <meta name="theme-color" content={designWorld ? '#000000' : '#f4f3ed'} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="author" content={content.name} />
     <meta name="generator" content={Astro.generator} />
     {isDemo && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href={assetUrl('favicon.svg')} />
-    <link rel="alternate" hreflang="zh-CN" href={localizedUrl(baseUrl)} />
-    <link rel="alternate" hreflang="en" href={localizedUrl(`${baseUrl}en/`)} />
-    <link rel="alternate" hreflang="x-default" href={localizedUrl(baseUrl)} />
-    {Astro.site && <link rel="canonical" href={localizedUrl(Astro.url.pathname)} />}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={content.description} />
-    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
-    <title>{pageTitle}</title>
-    {designWorld && <>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-      <script is:inline type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-      <style is:inline>html{background:#000}</style>
+    <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="拾级日记" href={absolute(base + 'rss.xml')} />
+    {!isArticle && <>
+      <link rel="alternate" hreflang="zh-CN" href={absolute(cn)} />
+      <link rel="alternate" hreflang="en" href={absolute(en)} />
+      <link rel="alternate" hreflang="x-default" href={absolute(cn)} />
     </>}
-    <style is:inline>html{scroll-behavior:smooth}</style>
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="VenusAs" />
+    <meta property="og:locale" content={locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:image" content={absolute(base + 'images/venus.png')} />
+    <meta property="og:image:alt" content="Venus · AI Builder & AI Product Manager" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {date && <meta property="article:published_time" content={date} />}
+    <title>{title}</title>
   </head>
-  <body class={designWorld ? 'design-world' : undefined}>
+  <body class={page}>
     <a class="skip-link" href="#main-content">{content.skipLink}</a>
-    {isDemo && !designWorld && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
-    {!designWorld && <header class="site-header container" id="top">
-      <a class="wordmark" href={homeUrl} aria-label={`${content.name} — ${content.homeLabel}`}><span class="wordmark-symbol">v.</span><span class="wordmark-name">{content.name}</span></a>
-      <nav class="site-nav" aria-label={content.navLabel}>
-        <a href={`${homeUrl}#work`}>{content.nav.work}</a>
-        <a href={`${homeUrl}#about`}>{content.nav.about}</a>
-        <a href={`${homeUrl}#contact`}>{content.nav.contact}</a>
-      </nav>
-      <a class="language-switch" href={languageUrl} hreflang={alternateLocale} lang={alternateLocale} aria-label={`${content.languageLabel}: ${content.languageShort}`}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9S9.7 5.5 12 3Z"/></svg>
-        <span>{content.languageShort}</span>
+    <header class="nav container" id="top">
+      <a href={isHome ? '#hero' : home} class="logo" aria-label={`VenusAs · ${content.home}`}>
+        <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
       </a>
-    </header>}
+      <nav aria-label={content.navLabel}>
+        <ul class="nav-links">
+          {nav.map(([section, label]) => (
+            <li><a href={section === 'writing' && !isHome ? home + 'writing/' : (isHome ? '' : home) + '#' + section}
+              aria-current={section === 'writing' && page === 'writing' ? 'page' : undefined}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="nav-tools">
+        <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+            <path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.3.72-4-1.4-4-1.4-.54-1.36-1.3-1.73-1.3-1.73-1.07-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.76 1.28 3.44.98.1-.77.41-1.29.75-1.59-2.64-.3-5.42-1.32-5.42-5.86 0-1.3.46-2.35 1.22-3.18-.12-.3-.53-1.5.12-3.14 0 0 1-.32 3.25 1.22a11.4 11.4 0 0 1 5.94 0c2.25-1.54 3.25-1.22 3.25-1.22.65 1.64.24 2.84.12 3.14.76.83 1.22 1.89 1.22 3.18 0 4.56-2.79 5.55-5.44 5.85.43.37.81 1.1.81 2.21v3.24c0 .31.22.67.82.56A11.7 11.7 0 0 0 12 .6Z"/>
+          </svg>
+        </a>
+        {isArticle
+          ? <a class="nav-archive" href={base + 'writing/'}>文章目录</a>
+          : <a class="language-switch" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
+      </div>
+    </header>
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    {isDemo && designWorld && <aside class="demo-notice" aria-label={content.previewLabel}>{content.demoNotice}</aside>}
     <footer class="site-footer container">
-      <div class="footer-top">
-        <span class="wordmark-symbol">v.</span>
-        <p>{content.footer.note}</p>
-        {designWorld && <a class="language-switch footer-language" href={languageUrl} hreflang={alternateLocale} lang={alternateLocale} aria-label={`${content.languageLabel}: ${content.languageShort}`}>{content.languageShort}</a>}
-        <a class="back-to-top" href={designWorld ? '#hero' : '#top'}>{content.footer.backToTop}<span aria-hidden="true"> ↑</span></a>
-      </div>
-      <div class="footer-bottom">
-        <span>© {new Date().getFullYear()} {content.name}</span>
-        <span class="mono">DESIGNED WITH INTENTION · BUILT WITH CARE</span>
-      </div>
+      <span>© {new Date().getFullYear()} {content.name}</span>
+      {!isArticle && <a class="footer-language" href={languageUrl} lang={altLang} hreflang={altLang} aria-label={content.switchLanguage}>{content.language}</a>}
+      <a class="back-to-top" href={isHome ? '#hero' : '#top'}>{content.backToTop} <span aria-hidden="true">↑</span></a>
     </footer>
   </body>
 </html>
