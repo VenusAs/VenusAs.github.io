@@ -7,7 +7,9 @@ test('Chinese page has the expected structure and preview safeguards', async ({ 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Explore New Ideas');
   await expect(page.locator('main section')).toHaveCount(4);
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(1);
+  await expect(page.locator('.project h3')).toHaveText('Seed Studio');
+  await expect(page.locator('.project .pending-link')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.locator('a[href="#"]')).toHaveCount(0);
   await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', '/en/');

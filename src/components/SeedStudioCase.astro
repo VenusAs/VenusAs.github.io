@@ -1,0 +1,146 @@
+---
+import type { Locale } from '../data/profile';
+import { isDemo } from '../data/profile';
+import '../styles/seed-studio.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const t = (a:string,b:string)=>zh?a:b;
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/VenusAs/PM-dataset-engine';
+const home = base + (zh ? '' : 'en/');
+const cn = base+'projects/seed-studio/';
+const en = base+'en/projects/seed-studio/';
+const absolute = (path:string)=>Astro.site ? new URL(path,Astro.site).href : path;
+const title = t('Seed Studio · AI 训练数据生产工作台','Seed Studio · AI training data workbench')+' — Venus';
+const summary = t('从一条种子问答出发，生成、复核并交付一批有事实依据的训练数据。','Turn a single example into training data you can review, trace to business facts, and export.');
+const process = [
+  [t('定义事实','Define the facts'), t('一条示范问答确定语气。六条业务事实限定可以承诺什么，四个场景各自分配目标。','One example sets the tone. Six business facts define what support can promise. Four scenarios get separate quotas.')],
+  [t('生成与去重','Generate and deduplicate'), t('从种子扩写，或用自然语言启动 Dify。先比较文本，再按需用向量分别比较问题和回答。','Expand a seed or start a Dify workflow from a brief. Check text overlap first, then optionally compare both sides using embeddings.')],
+  [t('追溯审核依据','Inspect evidence'), t('把回答原文与引用的事实并排展示。若调用失败或引用编号不存在，留下候选等待复审。','Read a response alongside its cited facts. A missing reference or failed model call sends the candidate back for review.')],
+  [t('按缺口交付','Fill the gaps'), t('剔除样本后，只补仍未达标的场景。导出合格训练集，淘汰记录另存，便于复盘。','Replace only the missing scenarios. Export the approved training set and keep rejected answers in a separate report.')],
+];
+---
+<!doctype html>
+<html lang={t('zh-CN','en')}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content={summary} />
+  <meta name="theme-color" content="#0b0e0e" />
+  {isDemo && <meta name="robots" content="noindex, nofollow" />}
+  <link rel="icon" href={base+'images/seed-studio.svg'} type="image/svg+xml" />
+  <link rel="canonical" href={absolute(zh?cn:en)} />
+  <link rel="alternate" hreflang="zh-CN" href={absolute(cn)} />
+  <link rel="alternate" hreflang="en" href={absolute(en)} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={summary} />
+  <meta property="og:image" content={absolute(base+'images/seed-workspace.png')} />
+  <title>{title}</title>
+</head>
+<body>
+  <header class="site-line wrap">
+    <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('精选作品','Selected work')}</span></a>
+    <nav aria-label={t('项目导航','Project navigation')}>
+      <a class="lang" href={zh?en:cn} lang={zh?'en':'zh-CN'}>{zh?'English':'中文'}</a>
+      <a href={repo}>GitHub ↗</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="kicker">{t('AI 训练数据生产工作台','AI training data workbench')}</p>
+        <h1><img src={base+'images/seed-studio.svg'} width="70" height="70" alt=""/>Seed Studio</h1>
+        <p class="summary">{summary}</p>
+      </div>
+      <div class="actions">
+        <a href="#demo" class="btn primary">{t('审阅样本','Review samples')} ↓</a>
+        <a href="#review" class="btn">{t('项目复盘','Case notes')}</a>
+      </div>
+    </section>
+    <section id="demo" aria-labelledby="demo-title">
+      <div class="section-line">
+        <div><h2 id="demo-title">{t('物流客服问答','Shipping support')}</h2>
+          <span class="demo-tag">{t('历史示例','Recorded examples')}</span></div>
+        <div class="actions">
+          <button id="reset">{t('重置','Reset')}</button>
+          <button id="download" class="btn soft">{t('导出 CSV','Export CSV')} ↓</button>
+        </div>
+      </div>
+      <p class="explain">{t('历史任务从 12 条候选中选出 10 条。试着剔除一条，再按场景补齐。所有操作仅在本页生效。','10 of 12 original answers passed. Try removing one and filling the gap. This demo uses Chinese source data and runs entirely in your browser.')}</p>
+      <div class="studio" id="workbench">
+        <div class="overview">
+          <div class="overall"><div id="ring"><strong id="rate"></strong><span>{t('通过率','Pass rate')}</span></div>
+            <div class="counts">
+              <span>{t('候选','Total')}<b id="total"></b></span>
+              <span>{t('合格','Passed')}<b class="mint" id="approved"></b></span>
+              <span>{t('淘汰','Rejected')}<b class="coral" id="rejected"></b></span>
+            </div>
+          </div>
+          <div id="coverage"></div>
+        </div>
+        <div id="shortage" hidden><span id="gap"></span><button class="btn primary" id="refill">{t('补齐缺口','Fill gaps')}</button></div>
+        <div class="desk">
+          <div class="queue">
+            <div class="filters">
+              <button data-filter="all">{t('全部','All')}</button>
+              <button data-filter="pass">{t('合格','Passed')}</button>
+              <button data-filter="fail">{t('淘汰','Rejected')}</button>
+            </div>
+            <div id="items" aria-label={t('样本','Samples')}></div>
+          </div>
+          <div class="reader">
+            <div class="toolbar"><span id="scene"></span><span id="position"></span>
+              <button id="prev" aria-label={t('上一条','Previous')}>←</button>
+              <button id="next" aria-label={t('下一条','Next')}>→</button>
+            </div>
+            <div id="detail" aria-live="polite"></div>
+            <div class="decisions">
+              <span id="status" role="status"></span>
+              <button id="remove" class="btn danger">{t('剔除','Remove')}</button>
+              <button id="keep" class="btn primary">{t('保留','Keep')}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <noscript><p>{t('启用 JavaScript 可以亲手审阅样本。','Enable JavaScript to review the samples.')}</p><img src={base+'images/seed-workspace.png'} alt="Seed Studio" style="max-width:100%"/></noscript>
+      <p class="fine">{t('补产使用同场景的备用历史样本。线上演示不需要密钥，不会调用模型。','Refills use reserve examples from the same scenario. No API key or model calls are involved.')}</p>
+    </section>
+    <section class="story" id="review" aria-labelledby="review-title">
+      <p class="kicker">{t('项目复盘　/　样本 L06','Case notes　/　Sample L06')}</p>
+      <h2 id="review-title">{t('审核模型漏读了一句话。','The reviewer missed a sentence.')}</h2>
+      <p class="lead">{t('买家问，为什么买了三件商品，物流页只有两个单号？模型给出的回答是','A buyer ordered three items. Why were only two tracking numbers visible? The generated reply read')}</p>
+      <blockquote>{t('订单可能分多个包裹发货。','The order may ship in separate parcels. ')}<mark>{t('未发货的商品暂无运单号','Items that haven’t shipped have no tracking number yet')}</mark>{t('，请在订单详情逐个查看各包裹状态。','. Check each parcel in your order details.')}</blockquote>
+      <div class="notes">
+        <div><h3 class="coral">{t('历史审核 · 淘汰','Original review · Rejected')}</h3>
+          <p>{t('审核意见质疑查询路径不完整，还认为回答没有解释未发货包裹为什么没有单号。','The reviewer questioned the abbreviated navigation path and claimed that the reply omitted the link between shipment and tracking numbers.')}</p></div>
+        <div><h3 class="mint">{t('预置参考 · 合格','Reference label · Approved')}</h3>
+          <p>{t('高亮句已经给出解释。评测口径允许简写入口，因此将其列为合格。把原评语和参考标签分开保存，团队就能复查这项判断。','The highlighted sentence already explains the missing number. The reference accepts a shortened navigation path. Keeping both judgments makes the disagreement reviewable.')}</p></div>
+      </div>
+      <a id="inspect" class="inspect" href="#demo">{t('回到演示，亲自复核 L06','Inspect L06 in the demo')} ↑</a>
+      <div class="results">
+        <div><b>11 / 12</b><span>{t('与参考标注一致','Agreed with reference')}</span></div>
+        <div><b>1 / 11</b><span>{t('合格回答被误杀','Good answers rejected')}</span></div>
+        <div><b>0 / 1</b><span>{t('不合格回答被放行','Bad answers accepted')}</span></div>
+      </div>
+      <p class="fine">{t('24 条评测样本中仅 12 条有历史判定。预置标签依据业务规则拟定，尚未独立验收。可比负例仅 1 条，无法据此估计线上漏放率。','Only 12 of the 24 evaluation samples have a recorded verdict. The rule-based reference labels await independent review. A single negative example cannot establish a production false acceptance rate.')}</p>
+    </section>
+    <section class="story" aria-labelledby="build-title">
+      <p class="kicker">FastAPI　/　SQLite　/　Dify</p>
+      <h2 id="build-title">{t('从种子到训练集','From seed to training set')}</h2>
+      <ol>{process.map(([heading,body],i)=><li><span>0{i+1}</span><h3>{heading}</h3><p>{body}</p></li>)}</ol>
+      <p class="fine">{t('本地版按调用记录 Token、耗时与成本。历史数据缺少这些信息，案例不补算费用。','The local app records token use, elapsed time and estimated cost. The historical example contains no usage logs, so those figures are left blank.')}</p>
+      <div class="actions">
+        <a class="btn primary" href={repo}>{t('查看开源代码','Browse source')} ↗</a>
+        <a class="btn" href={repo+'/blob/main/docs/evaluation.md'}>{t('评测方法','Evaluation guide')} ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>Venus　/　Seed Studio</span><a href={home+'#work'}>← {t('返回作品','All projects')}</a></footer>
+  <script>
+    import { mount } from '../scripts/seed-studio';
+    mount();
+  </script>
+</body>
+</html>

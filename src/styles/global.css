@@ -271,3 +271,7 @@ body.design-world {
   .project { break-inside: avoid; }
   a { text-decoration: underline; }
 }
+
+.design-world .project-visual.seed-visual { background: #101416; display: grid; place-items:center; border-radius:12px; padding: 8% 4% 4%; }
+.design-world .seed-visual img { width:100%; height:auto; filter:none; object-fit:contain; border:1px solid #303c39; border-radius:6px; box-shadow:0 12px 32px #0005 }
+.design-world .seed-visual .project-demo-label { background:transparent; padding:0; top:6%; left:5%; color:#89edbf; font-size:.7rem }

@@ -20,10 +20,10 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\//, '')}`;
         <div><h2 id="work-title">{content.work.heading}</h2><p class="section-description">{content.work.introduction}</p></div>
       </div>
       <div class="project-list">
-        {content.work.projects.map((project, index) => (
+        {content.work.projects.filter(project => project.demoUrl || project.sourceUrl).map((project, index) => (
           <article class="project">
-            <figure class="project-visual">
-              <img src={assetUrl(project.image)} alt="" width="720" height="540" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <figure class:list={['project-visual', { 'seed-visual': project.title === 'Seed Studio' }]}>
+              <img src={assetUrl(project.image)} alt="" width={project.title === "Seed Studio" ? 1280 : 720} height={project.title === "Seed Studio" ? 800 : 540} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
               <figcaption class="project-demo-label mono">{content.work.projectLabel}</figcaption>
             </figure>
             <div class="project-copy">
@@ -33,7 +33,7 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\//, '')}`;
               <p class="project-description">{project.description}</p>
               <ul class="project-topics" aria-label={content.work.topicsLabel}>{project.topics.map(topic => <li>{topic}</li>)}</ul>
               <div class="project-links">
-                {project.demoUrl && <a class="text-link" href={project.demoUrl} target="_blank" rel="noreferrer">{content.work.demoLink}<Arrow /></a>}
+                {project.demoUrl && <a class="text-link" href={project.demoUrl.startsWith('/') ? assetUrl(project.demoUrl) : project.demoUrl}>{content.work.demoLink}<Arrow /></a>}
                 {project.sourceUrl && <a class="text-link" href={project.sourceUrl} target="_blank" rel="noreferrer">{content.work.sourceLink}<Arrow /></a>}
                 {!project.demoUrl && !project.sourceUrl && <span class="pending-link">{content.work.pendingLink}<span aria-hidden="true">↗</span></span>}
               </div>

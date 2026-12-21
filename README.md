@@ -2,7 +2,7 @@
 
 基于 **Astro + TypeScript + 原生 CSS** 的中英双语静态个人主页。当前首页采用黑色 **Design World** 全屏 WebGL 场景，包含可旋转的玻璃立方体与色散折射背景大字；下方保留个人简介、精选项目、关于我和联系方式，配套 GitHub 中英双版 Profile 模板及 GitHub Pages 部署工作流。
 
-> **当前是可运行的预览版本。** 已填写孙启明 / Venus、AI Builder | AI Product Manager、GitHub `VenusAs` 与公开邮箱。个人简介、经历、代表项目和域名尚未提供，相关示例内容不代表真实经历或成果。资料完善前保持 `src/data/profile.ts` 中的 `isDemo` 为 `true`。
+> **当前是可运行的预览版本。** 已填写孙启明 / Venus、AI Builder | AI Product Manager、GitHub `VenusAs` 与公开邮箱。精选作品已接入 Seed Studio。个人简介与经历仍为预览内容。资料完善前保持 `src/data/profile.ts` 中的 `isDemo` 为 `true`。
 
 ## 本地运行
 
@@ -24,6 +24,16 @@ npm test        # 双语、WebGL、拖拽交互、降级、响应式及可访问
 ```
 
 测试优先使用本机已有的无头 Chromium。其他环境可运行 `npx playwright install chromium`，或通过 `CHROME_BIN=/path/to/chromium npm test` 指定浏览器。WebGL 测试需要能够访问下文列出的外部字体、Three.js 与模型地址。
+
+## Seed Studio 项目案例
+
+[中文案例](https://venusas.github.io/projects/seed-studio/) · [English](https://venusas.github.io/en/projects/seed-studio/) · [GitHub](https://github.com/VenusAs/PM-dataset-engine)
+
+首页仅展示提供了演示链接或源码链接的项目。其余草稿继续保存在 `src/data/profile.ts` 中。
+
+案例页使用静态组件 `src/components/SeedStudioCase.astro` 和浏览器交互脚本 `src/scripts/seed-studio.ts`。公开样本来自 Seed Studio 仓库中的 `examples/logistics.json`，精简保存在 `src/data/seed-logistics.json`。用户可以审阅、替换、按缺口选择备用回答并下载 CSV。刷新后恢复原始状态，无需访问私人数据库或模型服务。
+
+运行 `npm test -- tests/seed-studio.spec.ts` 可以检查双语页面、手机适配和导出数据。
 
 ## 首页 Design World
 
@@ -62,7 +72,7 @@ style-previews/               # 风格挑选阶段的静态概念稿
 
 1. 在 `src/data/profile.ts` 分别编辑 `zh` 与 `en`，结构完全一致。
 2. 个人头像、Logo 或真实项目封面放入 `public/images/`，更新对应路径。
-3. 空的 `demoUrl` / `sourceUrl` 不显示链接，没有链接不会生成空按钮。
+3. 当 `demoUrl` 和 `sourceUrl` 均为空时，项目保持草稿状态。
 4. `contact.links` 只有写入真实 `href` 才会成为可点击链接。
 5. 修改姓名后可同步调整 `BaseLayout.astro` 中的字母标记和 `public/favicon.svg`。
 6. 资料与文案确认后，将 `isDemo` 改为 `false`。预览模式会显示示例提示，并设置 `noindex, nofollow`，避免以未完成状态被索引。
@@ -96,5 +106,5 @@ style-previews/               # 风格挑选阶段的静态概念稿
 
 - 网站：`https://VenusAs.github.io/`，由 GitHub Pages 的 `main` 分支工作流发布。
 - GitHub Profile：`https://github.com/VenusAs/VenusAs`，包含中文主页和英文版本。
-- 当前个人简介、经历和代表项目尚未补齐，网站继续显示预览提示并使用 `noindex, nofollow`。链接可以直接访问；正式开放搜索收录前，应先完善资料并将 `isDemo` 设为 `false`。
+- 当前个人简介和经历尚未补齐，网站继续显示预览提示并使用 `noindex, nofollow`。链接可以直接访问；正式开放搜索收录前，应先完善资料并将 `isDemo` 设为 `false`。
 - 发布操作应使用已授权的 GitHub 账号，并在推送前检查目标仓库及现有内容。
