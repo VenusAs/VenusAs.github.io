@@ -3,17 +3,17 @@ import catalogue from '../../scripts/wechat-profile/articles.json';
 import { github, type Locale } from './profile';
 
 const english: Record<string, [string, string]> = {
-  'agent-evaluation': ['Agent evaluation', 'The report looked perfect. The agent had pulled data for the wrong day. What kind of test would catch that?'],
-  rag: ['Knowledge bases', 'Three setups tied on the same 20 questions. Deployment, integration and maintenance broke the tie.'],
-  'model-selection': ['Choosing a model', 'An interactive page scored full marks and opened to a black screen. How many revisions did it take to ship?'],
-  lora: ['Fine-tuning', 'I trained on 700 examples in 2 minutes and 23 seconds. One reply shrank from 792 Chinese characters to 36.'],
-  'ide-to-ade': ['Developer tools', 'What happens when two agents edit files in the same folder? A look at how workspaces keep them apart.'],
-  'ai-engineering': ['AI engineering', 'A fictional checkout outage puts five approaches to engineering AI applications to the test.'],
-  token: ['Tokens', 'We see ten letters. A language model may see just a few token IDs. What changes if we split the word up?'],
-  transformer: ['Transformers', 'How does attention help a model tell an apple you eat from an Apple device?'],
-  pretraining: ['Pretraining', 'Follow one wrong prediction to see where a language model gets its training signal.'],
-  rlhf: ['Human feedback', 'Picking the more pleasing of two answers can teach a model to tell us what we want to hear.'],
-  hallucination: ['Hallucinations', 'Missing facts, flawed reasoning and bad arithmetic call for different fixes.'],
+  'agent-evaluation': ['Agent evaluation', 'The charts in yesterday’s business report looked right. The agent had used today’s data. What test would catch that mistake?'],
+  rag: ['Knowledge bases', 'Three setups tied on the same 20 questions using the same documents. Should deployment, integration or upkeep break the tie?'],
+  'model-selection': ['Choosing a model', 'An interactive page earned a perfect score but opened to a black screen. How many revisions did it take to get it working?'],
+  lora: ['Local fine-tuning', 'Training on 700 examples took 2 minutes and 23 seconds. An answer about leftover rice shrank from 792 Chinese characters to 36.'],
+  'ide-to-ade': ['Developer tools', 'What happens when two agents edit code in the same folder? Separate workspaces let them tackle different tasks in parallel.'],
+  'ai-engineering': ['AI engineering', 'In this scenario, checkout errors spike after a release. How do agents divide up the investigation and check each other’s work?'],
+  token: ['Tokens', 'We see ten letters in “strawberry.” A model may see just a few token IDs. How does splitting the word change the task of counting r’s?'],
+  transformer: ['Transformers', 'In Chinese, 苹果 can mean the fruit or the company. How does attention help a model decide which one fits the sentence?'],
+  pretraining: ['Pretraining', 'A model guesses the next token in a story about Newton and an apple. How does a wrong guess become a training signal?'],
+  rlhf: ['Human feedback', 'Given two answers, which would you prefer? A series of simple choices can teach a model to tell us what we want to hear.'],
+  hallucination: ['Hallucinations', 'A missing fact, a faulty inference and a calculation error call for different fixes. When should a model retrieve evidence, reason further or use a tool?'],
 };
 
 const groups: Record<string, string> = {

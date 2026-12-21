@@ -20,14 +20,14 @@ const copy = desk[locale];
     <div class="intro-text">
       <p class="hello mono">{zh ? 'HELLO, I’M VENUS' : 'HELLO, I’M 孙启明'}</p>
       <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}<i></i></p>
-      <p class="profession">{zh ? 'AI 产品经理' : 'AI Product Manager'}<span aria-hidden="true"> / </span>AI Builder</p>
+      <p class="profession">AI Builder<span aria-hidden="true"> | </span>AI Product Manager</p>
       <p class="statement">{zh
-        ? <>模型说<em>「做完了」</em>，<br />离能用还有多远？</>
-        : <>AI says <em>“Done.”</em><br />How much work is left?</>}</p>
+        ? <>我想<em>迎着风</em>，<br />做一名无畏的AI弄潮儿。</>
+        : <>I’ll ride the <em>AI wave</em><br />into the wind, unafraid.</>}</p>
       <p class="intro-detail">
         {hero.intro}{zh
-          ? <>我也爱给模型出题，<a href={archive + 'model-selection/'}>遮住名字比文笔</a>，用<a href={archive + 'rag/'}>同一套 20 道题</a>测三种知识库。</>
-          : <> I run <a href={archive + 'model-selection/'} hreflang="zh-CN">blind writing tests</a> and compare three knowledge bases with <a href={archive + 'rag/'} hreflang="zh-CN">the same 20 questions</a>.</>}
+          ? <>在「拾级日记」里，我记录了<a href={archive + 'model-selection/'}>六组模型测试</a>，也用<a href={archive + 'rag/'}>同一套 20 道题</a>比较了三种知识库。</>
+          : <> On WeChat, I share my <a href={archive + 'model-selection/'} hreflang="zh-CN">model tests</a> and <a href={archive + 'rag/'} hreflang="zh-CN">RAG experiments</a>.</>}
       </p>
       <div class="intro-links">
         <a href="#work" class="cta">{hero.action}<Icon name="next" size={19} /></a>
@@ -54,7 +54,7 @@ const copy = desk[locale];
     <div class="shortcuts">
       <a class="shortcut experiment-shortcut" href="#lab">
         <span><Icon name="lab" size={19}/>{copy.titles.lab}<Arrow /></span>
-        <strong>{zh ? '手册里没写菜谱，AI 该怎么答？' : 'No menu in the handbook. What should AI say?'}</strong>
+        <strong>{zh ? '员工手册没写食堂菜谱，AI 该怎么答？' : 'The handbook has no menu. What should AI say?'}</strong>
         <small>{zh ? '试答 ' + labCount + ' 道题' : 'Try ' + labCount + ' questions'}</small>
       </a>
       <a class="shortcut writing-shortcut" href="#writing">

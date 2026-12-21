@@ -14,7 +14,7 @@ const cn = base+'projects/seed-studio/';
 const en = base+'en/projects/seed-studio/';
 const absolute = (path:string)=>Astro.site ? new URL(path,Astro.site).href : path;
 const title = t('Seed Studio · AI 训练数据生产工作台','Seed Studio · AI training data workbench')+' — Venus';
-const summary = t('从一条种子问答出发，生成、复核并交付一批有事实依据的训练数据。','Turn a single example into training data you can review, trace to business facts, and export.');
+const summary = t('从一条客服问答生成训练样本，对照业务规则复核，再按场景补齐并导出。','Turn one support exchange into training examples. Check them against the rules, fill gaps by scenario and export the results.');
 const process = [
   [t('定义事实','Define the facts'), t('一条示范问答确定语气。六条业务事实限定可以承诺什么，四个场景各自分配目标。','One example sets the tone. Six business facts define what support can promise. Four scenarios get separate quotas.')],
   [t('生成与去重','Generate and deduplicate'), t('从种子扩写，或用自然语言启动 Dify。先比较文本，再按需用向量分别比较问题和回答。','Expand a seed or start a Dify workflow from a brief. Check text overlap first, then optionally compare both sides using embeddings.')],
@@ -41,7 +41,7 @@ const process = [
 </head>
 <body>
   <header class="site-line wrap">
-    <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('精选作品','Selected work')}</span></a>
+    <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('精选项目','Selected work')}</span></a>
     <nav aria-label={t('项目导航','Project navigation')}>
       <a class="lang" href={zh?en:cn} lang={zh?'en':'zh-CN'}>{zh?'English':'中文'}</a>
       <a href={repo}>GitHub ↗</a>
@@ -137,7 +137,7 @@ const process = [
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>Venus　/　Seed Studio</span><a href={home+'#work'}>← {t('返回作品','All projects')}</a></footer>
+  <footer class="wrap"><span>Venus　/　Seed Studio</span><a href={home+'#work'}>← {t('返回项目','All projects')}</a></footer>
   <script>
     import { mount } from '../scripts/seed-studio';
     mount();

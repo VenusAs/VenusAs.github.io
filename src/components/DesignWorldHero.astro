@@ -14,7 +14,7 @@ const zh = locale === 'zh';
   <div class="cover-center">
     <p class="cover-identity">
       <span>{zh ? '孙启明' : 'Qiming Sun'}</span><i aria-hidden="true"></i>
-      {zh ? 'AI 产品经理' : 'AI Product Manager'}<span class="role-divider">/</span>AI Builder
+      AI Builder<span class="role-divider"> | </span>AI Product Manager
     </p>
     <div class="cover-art">
       <div class="scene-frame" id="scene-frame">
@@ -26,7 +26,7 @@ const zh = locale === 'zh';
       </div>
     </div>
     <div class="cover-story">
-      <p>{zh ? <>古人把清晨的金星叫作<em>「启明」</em>。</> : <><em>Qiming</em> is an old Chinese name for the morning star.</>}</p>
+      <p>{zh ? <>古人把清晨的金星叫作<em>「启明」</em>。</> : <><em>Qiming (启明)</em> is an old Chinese name for Venus at dawn.</>}</p>
       <p>{zh ? <>只凭一点澄澈的微光，<wbr />便替人间轻轻推开黎明。</> : <>One clear point of light gently opens the door to dawn.</>}</p>
     </div>
     <a class="cover-enter" href="#about" aria-keyshortcuts="Enter">{zh ? '进入主页' : 'Explore'}<Icon name="next" size={19} /></a>
