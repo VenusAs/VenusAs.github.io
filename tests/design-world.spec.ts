@@ -27,13 +27,15 @@ test('real GLB, local Poppins and WebGL work after portrait and landscape resize
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const state = await page.evaluate(() => ({
       nav:document.querySelector('.mast')!.getBoundingClientRect().bottom,
-      rail:document.querySelector('.rail')!.getBoundingClientRect().right,
-      canvas:document.querySelector('#scene')!.getBoundingClientRect().left,
+      width:document.querySelector('#scene')!.getBoundingClientRect().width,
+      right:document.querySelector('#scene')!.getBoundingClientRect().right,
       controls:document.querySelector('.arrows')!.getBoundingClientRect().top,
       touch:getComputedStyle(document.querySelector('#scene')!).touchAction,
     }));
     expect(state.controls).toBeGreaterThan(state.nav);
-    if (width > 880) expect(state.canvas).toBeGreaterThan(state.rail);
+    expect(state.width).toBeGreaterThan(width * .4);
+    expect(state.right).toBeLessThanOrEqual(width);
+    await expect(page.locator('.rail')).toBeHidden();
     expect(state.touch).toContain('pan-y');
   }
   expect(errors).toEqual([]);
@@ -71,6 +73,7 @@ test('drag, keyboard, presets and motion toggle work together',async({page})=>{
   await expect(page.locator('#motion')).toHaveAccessibleName('Pause rotation');
   await page.locator('#motion').click();
   await expect(page.locator('#motion')).toHaveAccessibleName('Start rotation');
+  await page.locator('.cover-enter').click();
   await page.getByRole('link',{name:'Work', exact:true}).click();
   await expect(page).toHaveURL(/#work$/);
 });
@@ -93,6 +96,7 @@ test('WebGL disabled shows just the matching poster without dead controls',async
     await expect(page.locator('.controls')).toBeHidden();
     const src=await page.locator('.poster').evaluate(async (img:HTMLImageElement)=>{await img.decode();return img.currentSrc});
     expect(src.endsWith(poster)).toBeTruthy();
+    await page.locator('.cover-enter').click();
     await page.locator('.cta').click();
     await expect(page.locator('#work-title')).toBeInViewport();
   }

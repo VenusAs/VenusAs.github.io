@@ -19,7 +19,6 @@ export const profile = {
     hero: {
       greeting: '嗨，我是孙启明。',
       intro: '在 Orca 里，我让几个模型分头做原型，自己当第一个用户。',
-      stageNote: '清晨的金星，古人叫它「启明」。',
       action: '查看项目',
       canvas: '可旋转的 Venus 玻璃立方体。拖动或按左右方向键旋转。',
       left: '向左旋转', right: '向右旋转', pause: '暂停自动旋转', play: '开启自动旋转',
@@ -57,7 +56,6 @@ export const profile = {
     hero: {
       greeting: 'Hi, I’m Venus.',
       intro: 'I build prototypes with several models in Orca, then try them myself.',
-      stageNote: 'Venus at dawn is called Qiming (启明).',
       action: 'View projects',
       canvas: 'Rotatable glass cube over the name Venus. Drag or use the left and right arrow keys to rotate.',
       left: 'Rotate left', right: 'Rotate right', pause: 'Pause rotation', play: 'Start rotation',

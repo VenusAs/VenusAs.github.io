@@ -46,6 +46,7 @@ for (const [route, lang, greeting, projects] of [
   test(`step-by-step walkthroughs are controllable with keyboard and pointer in ${lang}`, async ({page}) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route);
+    await page.locator('.cover-enter').click();
     for (const [slug, count] of [['biu', 5], ['yingwu', 4]] as const) {
       await page.locator('.rail a[href="#work"]').click();
       await page.locator(`[data-go="${slug}"]`).click();
@@ -91,6 +92,7 @@ test('keyboard shortcut, language switch, section anchors and Seed Studio round 
   await expect(page.locator('#main-content')).toBeFocused();
   await page.locator('.language-switch').click();
   await expect(page).toHaveURL(/\/en\/$/);
+  await page.locator('.cover-enter').click();
   await page.locator('.cta').click();
   await expect(page).toHaveURL(/\/en\/#work$/);
   await expect(page.locator('#work-title')).toBeInViewport();
@@ -127,7 +129,7 @@ test('mobile, tablet, desktop and 200% text fit without horizontal scrolling', a
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route + ' at 200%').toBeLessThanOrEqual(320);
-    await expect(page.locator('footer')).toBeVisible();
+    await expect(page.locator(route === '/' || route === '/en/' ? '.cover-enter' : 'footer')).toBeVisible();
   }
 });
 

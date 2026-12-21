@@ -1,0 +1,67 @@
+---
+import { github, profile, type Locale } from '../data/profile';
+import { desk } from '../data/showcase';
+import type { Project } from '../data/projects';
+import { articles, localize } from '../data/writing';
+import Icon from './Icon.astro';
+import Arrow from './Arrow.astro';
+
+interface Props { locale: Locale; projects: Project[]; labCount: number }
+const { locale, projects, labCount } = Astro.props;
+const { hero, contact } = profile[locale];
+const zh = locale === 'zh';
+const base = import.meta.env.BASE_URL;
+const archive = base + 'writing/';
+const latest = localize(articles[0], locale);
+const copy = desk[locale];
+---
+<section class="panel overview" id="about" data-panel aria-labelledby="intro-title">
+  <div class="intro" id="hero">
+    <div class="intro-text">
+      <p class="hello mono">{zh ? 'HELLO, I’M VENUS' : 'HELLO, I’M 孙启明'}</p>
+      <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}<i></i></p>
+      <p class="profession">{zh ? 'AI 产品经理' : 'AI Product Manager'}<span aria-hidden="true"> / </span>AI Builder</p>
+      <p class="statement">{zh
+        ? <>模型说<em>「做完了」</em>，<br />离能用还有多远？</>
+        : <>AI says <em>“Done.”</em><br />How much work is left?</>}</p>
+      <p class="intro-detail">
+        {hero.intro}{zh
+          ? <>我也爱给模型出题，<a href={archive + 'model-selection/'}>遮住名字比文笔</a>，用<a href={archive + 'rag/'}>同一套 20 道题</a>测三种知识库。</>
+          : <> I run <a href={archive + 'model-selection/'} hreflang="zh-CN">blind writing tests</a> and compare three knowledge bases with <a href={archive + 'rag/'} hreflang="zh-CN">the same 20 questions</a>.</>}
+      </p>
+      <div class="intro-links">
+        <a href="#work" class="cta">{hero.action}<Icon name="next" size={19} /></a>
+        <a class="action-text" href="#contact">{contact.label}<Arrow /></a>
+      </div>
+    </div>
+  </div>
+  <div class="directory">
+    <div class="directory-group">
+      <div class="directory-heading">
+        <p>{copy.titles.work}</p>
+        <a href={github + '?tab=repositories'} target="_blank" rel="noreferrer">{copy.allProjects}<Arrow /></a>
+      </div>
+      <div class="previews">
+        {projects.map(project => (
+          <a href={'#' + project.id} class={'preview ' + project.id}>
+            <span class="preview-image"><img src={base + project.image} alt="" width={project.width} height={project.height} loading="lazy" decoding="async" /></span>
+            <span class="preview-copy"><strong>{project.title}</strong><span>{project.summary}</span></span>
+            <Arrow />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="shortcuts">
+      <a class="shortcut experiment-shortcut" href="#lab">
+        <span><Icon name="lab" size={19}/>{copy.titles.lab}<Arrow /></span>
+        <strong>{zh ? '手册里没写菜谱，AI 该怎么答？' : 'No menu in the handbook. What should AI say?'}</strong>
+        <small>{zh ? '试答 ' + labCount + ' 道题' : 'Try ' + labCount + ' questions'}</small>
+      </a>
+      <a class="shortcut writing-shortcut" href="#writing">
+        <span><Icon name="writing" size={19}/>{copy.titles.writing}<Arrow /></span>
+        <strong>{latest.title}</strong>
+        <small>{zh ? '共 ' + articles.length + ' 篇文章' : articles.length + ' articles'}</small>
+      </a>
+    </div>
+  </div>
+</section>

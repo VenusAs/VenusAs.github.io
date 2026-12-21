@@ -1,0 +1,77 @@
+.overview { display: grid; grid-template-columns: minmax(0, 41%) minmax(0, 1fr); }
+.overview .intro { background: radial-gradient(ellipse at 0% 90%, #101b1a, transparent 63%); }
+.directory {
+  display: grid; align-content: center; gap: clamp(1.25rem, 3svh, 2.7rem);
+  border-left: 1px solid var(--line); background: #0e1012;
+  padding: clamp(1.4rem, 3svh, 3.2rem) var(--gutter);
+}
+.directory-heading, .directory-heading a, .shortcut > span { display: flex; align-items: center; }
+.directory-heading { justify-content: space-between; gap: .6rem; margin-bottom: .36rem; }
+.directory-heading p { font-size: clamp(1.1rem, 1.45vw, 1.5rem); font-weight: 500; }
+.directory-heading a { color: var(--muted); font-size: .82rem; gap: .56rem; min-height: 44px; }
+.directory-heading a:hover { color: var(--accent); }
+.preview {
+  display: grid; grid-template-columns: min(27%, 17.3svh) minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(.85rem, 1.6vw, 1.7rem); padding-block: clamp(.78rem, 1.62svh, 1.4rem);
+  border-bottom: 1px solid var(--line);
+}
+.preview-image {
+  display: block; overflow: hidden; aspect-ratio: 1.8; border-radius: .6rem;
+  padding: 8% 8% 0; background: radial-gradient(ellipse at top, var(--glow), var(--backdrop)); border: 1px solid #ffffff18;
+}
+.preview img { display: block; width: 100%; height: auto; border-radius: 4px 4px 0 0; box-shadow: 0 0 18px #0006; transition: transform .28s; }
+.preview-copy { display: grid; gap: .35rem; line-height: 1.5; }
+.preview-copy strong { font-size: clamp(1.05rem, 1.4vw, 1.5rem); letter-spacing: -.02em; font-weight: 500; }
+.preview-copy span { font-size: clamp(.82rem, 1vw, 1rem); color: var(--muted); text-wrap: pretty; }
+.preview > svg { width: 1.15rem; color: var(--faint); }
+.preview:hover img { transform: scale(1.05) translateY(-2px); }
+.preview:hover, .preview:hover > svg { color: var(--tone); }
+.shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 1.25vw, 1.4rem); }
+.shortcut {
+  display: flex; flex-direction: column; padding: clamp(1rem, 1.42vw, 1.55rem); gap: .85rem;
+  border: 1px solid var(--frame); border-radius: .9rem; background: #15181a;
+}
+.experiment-shortcut { --tone: var(--accent); }
+.writing-shortcut { --tone: #b6c9ff; }
+.shortcut > span { gap: .6rem; font-size: .85rem; color: var(--tone); }
+.shortcut > span svg:last-child { margin-left: auto; width: 1rem; }
+.shortcut strong { font-weight: 400; font-size: clamp(.92rem, 1.13vw, 1.15rem); line-height: 1.65; text-wrap: pretty; }
+.shortcut small { color: var(--muted); font-size: .76rem; margin-top: auto; }
+.shortcut:hover { border-color: var(--tone); background: #181c1f; }
+@media (min-width: 55.01rem) and (min-height: 50.01rem) and (max-height: 57rem) {
+  .overview .intro { padding-block: 2rem; }
+  .directory { gap: 1.25rem; padding-block: 1rem; }
+  .shortcut { gap: .6rem; padding-block: .9rem; }
+}
+@media (max-height: 50rem) and (min-width: 55.01rem) {
+  .directory { gap: 1rem; padding-block: .9rem 1.2rem; }
+  .preview { padding-block: .6rem; }
+  .preview-image { width: min(100%, 20svh); }
+  .shortcut { gap: .46rem; padding-block: .75rem; }
+}
+@media (max-width: 55rem) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .directory { border: none; border-top: 1px solid var(--line); padding-block: 1.25rem 1.75rem; }
+  .directory-group, .shortcuts { width: min(100%, 40rem); margin-inline: auto; }
+  .preview { gap: 1.25rem; }
+}
+@media (max-width: 36rem) {
+  .directory { gap: 1.15rem; padding-block: 1rem 1.4rem; }
+  .preview { grid-template-columns: 31% minmax(0, 1fr) auto; gap: .74rem; padding-block: .95rem; }
+  .preview-image { aspect-ratio: 1.52; border-radius: .45rem; }
+  .preview-copy { gap: .2rem; }
+  .preview-copy strong { font-size: 1rem; }
+  .preview-copy span { font-size: .77rem; }
+  .preview > svg { width: 1rem; }
+  .shortcuts { grid-template-columns: 1fr; }
+  .shortcut { gap: .55rem; }
+  .shortcut strong { font-size: .9rem; }
+}
+@container desk (max-width: 17rem) {
+  .directory { padding-inline: .6rem; }
+  .directory-heading { flex-wrap: wrap; }
+  .preview { display: flex; flex-direction: column; align-items: start; }
+  .preview-image { width: 100%; }
+  .preview > svg, .shortcut > span svg:last-child { display: none; }
+  .shortcut { padding: .7rem; }
+}

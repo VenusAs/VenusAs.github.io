@@ -2,39 +2,21 @@
 import '@fontsource/poppins/latin-800.css';
 import { profile, type Locale } from '../data/profile';
 import { desk } from '../data/showcase';
-import { type Project } from '../data/projects';
 import Icon from './Icon.astro';
-import Arrow from './Arrow.astro';
 
-interface Props { locale: Locale; projects: Project[] }
-const { locale, projects } = Astro.props;
-const { hero: copy, contact } = profile[locale];
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { hero: copy } = profile[locale];
 const zh = locale === 'zh';
-const archive = import.meta.env.BASE_URL + 'writing/';
 ---
-<section class="panel hero" id="about" data-panel aria-labelledby="intro-title">
-  <div class="intro" id="hero">
-    <div class="intro-text">
-      <p class="hello mono">{zh ? 'HELLO, I’M VENUS' : 'HELLO, I’M 孙启明'}</p>
-      <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}<i></i></p>
-      <p class="profession">{zh ? 'AI 产品经理' : 'AI Product Manager'}<span aria-hidden="true"> / </span>AI Builder</p>
-      <p class="statement">{zh
-        ? <>模型说<em>「做完了」</em>，<br />离能用还有多远？</>
-        : <>AI says <em>“Done.”</em><br />How much work is left?</>}</p>
-      <p class="intro-detail">
-        {copy.intro}{zh
-          ? <>我也爱给模型出题，<a href={archive + 'model-selection/'}>遮住名字比文笔</a>，用<a href={archive + 'rag/'}>同一套 20 道题</a>测三种知识库。</>
-          : <> I run <a href={archive + 'model-selection/'} hreflang="zh-CN">blind writing tests</a> and compare three knowledge bases with <a href={archive + 'rag/'} hreflang="zh-CN">the same 20 questions</a>.</>}
-      </p>
-      <div class="intro-links">
-        <a href="#work" class="cta">{copy.action}<Icon name="next" size={19} /></a>
-        <a class="action-text" href="#contact">{contact.label}<Arrow /></a>
-      </div>
-    </div>
-  </div>
-  <div class="visual-column">
-    <div class="hero-stage">
-      <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="cover" id="cover">
+  <div class="cover-sky" aria-hidden="true"></div>
+  <div class="cover-center">
+    <p class="cover-identity">
+      <span>{zh ? '孙启明' : 'Qiming Sun'}</span><i aria-hidden="true"></i>
+      {zh ? 'AI 产品经理' : 'AI Product Manager'}<span class="role-divider">/</span>AI Builder
+    </p>
+    <div class="cover-art">
       <div class="scene-frame" id="scene-frame">
         <picture>
           <source media="(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)" width="1184" height="800" srcset={import.meta.env.BASE_URL + 'images/venus-mobile-still.webp'} />
@@ -42,40 +24,33 @@ const archive = import.meta.env.BASE_URL + 'writing/';
         </picture>
         <canvas id="scene" aria-label={copy.canvas} aria-hidden="true" role="img"></canvas>
       </div>
-      <p class="stage-note">{copy.stageNote}</p>
-      <div class="controls" hidden>
-        <div class="drag-tip"><Icon name="turn" size={19} />{desk[locale].turn}</div>
-        <div class="arrows">
-          <button class="arrow" id="prev" type="button" aria-label={copy.left} title={copy.left}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
-          </button>
-          <div class="dots" role="group" aria-label={copy.view}>
-            {[1,2,3].map(n => <button class:list={['dot', {active: n === 2}]} type="button" aria-label={copy.view + ' ' + n} aria-pressed={n === 2} />)}
-          </div>
-          <button class="arrow" id="motion" type="button" data-pause={copy.pause} data-play={copy.play} aria-label={copy.pause}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="pause" d="M9 6.5v11m6-11v11"/><path class="play" d="m9 6 9 6-9 6Z" />
-            </svg>
-          </button>
-          <button class="arrow" id="next" type="button" aria-label={copy.right} title={copy.right}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </button>
-        </div>
-      </div>
     </div>
-    <div class="preview-strip">
-      <div class="strip-heading"><span>{desk[locale].browse}</span><i></i><span class="mono">0{projects.length}</span></div>
-      <div class="previews">
-        {projects.map(project => (
-          <a href={'#' + project.id} class={'preview ' + project.id}>
-            <span class="preview-image"><img src={import.meta.env.BASE_URL + project.image} alt="" width={project.width} height={project.height} decoding="async" /></span>
-            <span class="preview-title">{project.title}<Arrow /></span>
-          </a>
-        ))}
+    <div class="cover-story">
+      <p>{zh ? <>古人把清晨的金星叫作<em>「启明」</em>。</> : <><em>Qiming</em> is an old Chinese name for the morning star.</>}</p>
+      <p>{zh ? <>只凭一点澄澈的微光，<wbr />便替人间轻轻推开黎明。</> : <>One clear point of light gently opens the door to dawn.</>}</p>
+    </div>
+    <a class="cover-enter" href="#about" aria-keyshortcuts="Enter">{zh ? '进入主页' : 'Explore'}<Icon name="next" size={19} /></a>
+  </div>
+  <div class="controls" hidden>
+    <div class="drag-tip"><Icon name="turn" size={19} />{desk[locale].turn}</div>
+    <div class="arrows">
+      <button class="arrow" id="prev" type="button" aria-label={copy.left} title={copy.left}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+      <div class="dots" role="group" aria-label={copy.view}>
+        {[1,2,3].map(n => <button class:list={['dot', {active: n === 2}]} type="button" aria-label={copy.view + ' ' + n} aria-pressed={n === 2} />)}
       </div>
+      <button class="arrow" id="motion" type="button" data-pause={copy.pause} data-play={copy.play} aria-label={copy.pause}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="pause" d="M9 6.5v11m6-11v11"/><path class="play" d="m9 6 9 6-9 6Z" />
+        </svg>
+      </button>
+      <button class="arrow" id="next" type="button" aria-label={copy.right} title={copy.right}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
     </div>
   </div>
-</section>
+</div>
 <script>
   // The still frame and the rest of the site also work without WebGL.
   const frame = document.getElementById('scene-frame')!;

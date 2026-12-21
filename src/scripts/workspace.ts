@@ -2,6 +2,8 @@ import { panelIds, type PanelId } from '../data/showcase';
 
 const shell = document.querySelector<HTMLElement>('.workspace')!;
 const main = shell.querySelector('main')!;
+const cover = shell.querySelector<HTMLElement>('#cover')!;
+const enter = cover.querySelector<HTMLAnchorElement>('.cover-enter')!;
 const rail = shell.querySelectorAll<HTMLAnchorElement>('[data-tab]');
 const language = shell.querySelector<HTMLAnchorElement>('.language-switch')!;
 const path = shell.querySelector<HTMLElement>('[data-location]')!;
@@ -10,10 +12,10 @@ const decks = new Map<string, ReturnType<typeof setupCollection>>();
 let activePanel: PanelId = 'about';
 
 function setHash(id: string, replace = false) {
-  const hash = '#' + id;
+  const hash = id === 'cover' ? '' : '#' + id;
   if (location.hash !== hash) {
     if (replace) history.replaceState(null, '', hash);
-    else history.pushState(null, '', hash);
+    else history.pushState(null, '', hash || location.pathname + location.search);
   }
   language.href = language.dataset.to + hash;
 }
@@ -130,12 +132,15 @@ function setupCollection(section: HTMLElement) {
 
 function route(focus = false) {
   const id = location.hash.slice(1);
-  if (id === 'main-content') return;
-  const target = document.getElementById(id || 'about');
+  const target = document.getElementById(id);
   const panel = target?.closest<HTMLElement>('[data-panel]')?.id as PanelId | undefined;
+  const onCover = !panel;
+  shell.toggleAttribute('data-cover', onCover);
+  cover.hidden = !onCover;
+  if (onCover && shell.classList.contains('expanded')) expand(false);
   activePanel = panel && panelIds.includes(panel) ? panel : 'about';
   main.querySelectorAll<HTMLElement>('[data-panel]').forEach(section => {
-    section.hidden = section.id !== activePanel;
+    section.hidden = onCover || section.id !== activePanel;
   });
   rail.forEach(link => {
     if (link.dataset.tab === activePanel) link.setAttribute('aria-current', 'page');
@@ -161,7 +166,7 @@ document.addEventListener('click', event => {
     main.focus({preventScroll:true});
     return;
   }
-  if (!document.getElementById(id)?.closest('[data-panel]')) return;
+  if (id !== 'cover' && !document.getElementById(id)?.closest('[data-panel]')) return;
   event.preventDefault();
   setHash(id);
   route(!link.closest('.rail'));
@@ -186,6 +191,11 @@ document.addEventListener('keydown', event => {
     return;
   }
   if ((event.target as Element).closest('input, textarea, [contenteditable], #scene')) return;
+  if (!cover.hidden && event.key === 'Enter' && !event.repeat && !(event.target as Element).closest('a, button')) {
+    event.preventDefault();
+    enter.click();
+    return;
+  }
   if (decks.get(activePanel)?.navigate(event.key)) event.preventDefault();
 });
 

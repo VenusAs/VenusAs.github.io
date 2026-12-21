@@ -6,11 +6,13 @@
 
 ## 主页怎么逛
 
-主页是一个可以切换内容的展示窗。桌面版使用左侧导航，手机将五个入口横排在顶部。切换栏目时网址会同步更新，复制链接、刷新、后退和切换语言都能回到相应的内容。
+打开主页会先看到独立封面。可以拖动 Venus 玻璃立方体，也可以直接点击「进入主页」或按回车，打开[导航页](https://venusas.github.io/#about)。点击左上角 VenusAs 回到封面。
+
+栏目和项目的直达链接会跳过封面。桌面版使用左侧导航，手机将五个入口横排在顶部。切换栏目时网址会同步更新，复制链接、刷新、后退和切换语言都能回到相应的内容。
 
 | 栏目 | 内容 |
 | --- | --- |
-| [关于](https://venusas.github.io/#about) | 我的介绍、可以拖动的 Venus 玻璃立方体和三个项目入口 |
+| [关于](https://venusas.github.io/#about) | 我的介绍、三个项目的截图与简介、AI 实验室和拾级日记入口 |
 | [项目](https://venusas.github.io/#work) | [Seed Studio](https://venusas.github.io/#seed)、[Biu-Work](https://venusas.github.io/#biu) 和 [映物 Studio](https://venusas.github.io/#yingwu) 的产品截图、交互演示及源码 |
 | [实验](https://venusas.github.io/#lab) | 来自[企业知识库](https://venusas.github.io/#knowledge)、[拾级客服](https://venusas.github.io/#support)和 [FactoryGuard](https://venusas.github.io/#guard) 的三道选择题。选择后可以看到项目采用的判断和依据 |
 | [写作](https://venusas.github.io/#writing) | 四篇精选文章、[全部文章](https://venusas.github.io/writing/)和[英文导读](https://venusas.github.io/en/writing/)，正文保留中文 |
@@ -56,7 +58,8 @@ Playwright 测试使用 Chromium。尚未安装时运行 `npx playwright install
 | `src/components/PortfolioPage.astro`、`src/components/Showcase.astro` | 展示窗、导航和三组内容卡片 |
 | `src/scripts/workspace.ts`、`src/scripts/find.ts` | 链接、触屏、键盘操作和本地搜索 |
 | `src/styles/workspace.css`、`src/styles/collections.css` | 展示窗、卡片、列表及窄屏适配 |
-| `src/components/DesignWorldHero.astro`、`src/scripts/glass.ts` | 首屏、加载策略和 Three.js 渲染 |
+| `src/components/DesignWorldHero.astro`、`src/styles/cover.css`、`src/scripts/glass.ts` | 独立封面、加载策略和 Three.js 渲染 |
+| `src/components/Overview.astro`、`src/styles/overview.css` | 导航页、项目预览和实验与文章入口 |
 
 文章目录和正文使用本地文件构建。更新时让文章清单里的 `slug` 对应 `github-profile/writing/<slug>.md`，把插图放在 `github-profile/writing/images/<slug>/`。如有新的英文导读，可在 `src/data/writing.ts` 补充。首页根据 `featured` 选择文章，目录和 RSS 取自全部清单。仅修改 GitHub 个人资料仓库不会触发这个网站的部署。
 

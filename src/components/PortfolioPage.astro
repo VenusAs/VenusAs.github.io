@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import Arrow from './Arrow.astro';
 import DesignWorldHero from './DesignWorldHero.astro';
+import Overview from './Overview.astro';
 import Showcase from './Showcase.astro';
 import ProjectEntry from './ProjectEntry.astro';
 import ExperimentCard from './ExperimentCard.astro';
@@ -15,6 +16,8 @@ import { desk, panelIds } from '../data/showcase';
 import { articles, featured, localize } from '../data/writing';
 import '../styles/workspace.css';
 import '../styles/collections.css';
+import '../styles/cover.css';
+import '../styles/overview.css';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -36,8 +39,14 @@ const destinations = [
 ---
 <BaseLayout locale={locale}>
   <div class="workspace">
+    <script is:inline>
+      // Select the cover before paint. Deep links open their destination immediately.
+      if (!location.hash || location.hash === '#cover' || location.hash === '#main-content') {
+        document.currentScript.parentElement.setAttribute('data-cover', '');
+      }
+    </script>
     <header class="mast" id="top">
-      <a href="#about" class="logo" aria-label={`VenusAs · ${content.home}`}>
+      <a href="#cover" class="logo" aria-label={`VenusAs · ${content.home}`}>
         <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
       </a>
       <div class="mast-tools">
@@ -63,6 +72,7 @@ const destinations = [
     </nav>
     <main class="display-window" id="main-content" tabindex="-1">
       <h1 class="sr-only" id="intro-title">{content.hero.greeting}</h1>
+      <DesignWorldHero locale={locale} />
       <div class="window-bar">
         <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
         <p class="window-path mono" aria-hidden="true"><span>~/venus/</span><span data-location>about</span></p>
@@ -70,7 +80,7 @@ const destinations = [
           <Icon name="maximize" size={17} /><Icon name="restore" size={17} />
         </button>
       </div>
-      <DesignWorldHero locale={locale} projects={projects} />
+      <Overview locale={locale} projects={projects} labCount={labs.length} />
       <Showcase locale={locale} panel="work" items={projects}>
         <a slot="link" href={github + '?tab=repositories'} target="_blank" rel="noreferrer">{copy.allProjects}<Arrow /></a>
         {projects.map((project, index) => <ProjectEntry locale={locale} project={project} index={index} />)}

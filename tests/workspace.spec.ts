@@ -2,6 +2,7 @@ import { expect, test } from './shared';
 
 test('project shortcuts, adjacent cards, history, language and reload retain a shareable selection', async ({page}) => {
   await page.goto('/');
+  await page.locator('.cover-enter').click();
   await page.locator('.preview.biu').click();
   const active = page.locator('#work [data-offset="0"]');
   await expect(active).toHaveId('biu');
@@ -127,8 +128,17 @@ test('touch gestures switch cards but leave scrolling and modal image panning in
   const left = await viewport.evaluate(el=>el.scrollLeft);
   const bounds = await viewport.boundingBox();
   if(!bounds) throw new Error('No zoom window');
+  // A tap during native momentum scrolling stops the pan instead of closing the dialog.
+  const settled = viewport.evaluate((el, start) => new Promise<number>(resolve => {
+    function finish() {
+      if (el.scrollLeft <= start) return;
+      el.removeEventListener('scrollend', finish);
+      resolve(el.scrollLeft);
+    }
+    el.addEventListener('scrollend', finish);
+  }), left);
   await swipe(250, bounds.y + 65, -112, 6);
-  await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(left);
+  expect(await settled).toBeGreaterThan(left);
   await expect(active).toHaveId('biu');
   await dialog.locator('.icon-button').tap();
   await expect(dialog).toBeHidden();
