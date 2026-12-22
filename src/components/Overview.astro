@@ -1,60 +1,101 @@
 ---
-import { github, type Locale } from '../data/profile';
-import { desk } from '../data/showcase';
+import type { Locale } from '../data/profile';
 import type { Project } from '../data/projects';
-import { articles, localize } from '../data/writing';
+import { articles } from '../data/writing';
 import Icon from './Icon.astro';
 import Arrow from './Arrow.astro';
 
 interface Props { locale: Locale; projects: Project[]; labCount: number }
 const { locale, projects, labCount } = Astro.props;
 const zh = locale === 'zh';
-const base = import.meta.env.BASE_URL;
-const latest = localize(articles[0], locale);
-const copy = desk[locale];
+const decisions = {
+  seed: {
+    input: zh ? '模型误判' : 'AI errors', output: zh ? '人工复核' : 'Human review',
+    from: 'scanText', to: 'review',
+    example: zh ? 'AI 把已答的问题判成漏答，审核人可以对照原文改判。'
+      : 'Reviewers can check the source and correct a false flag from the AI.',
+  },
+  biu: {
+    input: zh ? '误提交风险' : 'Budget risk', output: zh ? '提交前授权' : 'Approval',
+    from: 'userScan', to: 'shield',
+    example: zh ? 'Agent 核算差旅预算，申请人核对费用后再授权提交。'
+      : 'The agent drafts a travel budget. You review each cost and decide whether to submit.',
+  },
+  yingwu: {
+    input: zh ? '返工成本' : 'Rework', output: zh ? '方案预览' : 'Shot plan',
+    from: 'chart', to: 'frames',
+    example: zh ? '先逐张确认拍摄方案，再生成整组商品照，避免反复出图。'
+      : 'Plan and adjust each shot before generating the full set of product photos.',
+  },
+} as const;
 ---
 <section class="panel overview" id="about" data-panel aria-labelledby="intro-title">
   <div class="intro" id="hero">
     <div class="intro-text">
+      <p class="eyeline mono" lang="en">HELLO, I’M</p>
       <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}</p>
-      <p class="profession">AI Builder<span aria-hidden="true"> | </span>AI Product Manager</p>
+      <p class="profession" lang="en">AI Builder<span aria-hidden="true"> | </span>AI Product Manager</p>
+      <p class="principle">{zh
+        ? <>让 AI 处理重复工作，<br />把关键决定留给用户。</>
+        : <>Let AI handle routine work.<br />Keep people in control.</>}</p>
+      <div class="portfolio-counts">
+        <Icon name="verified" size={16} />
+        <a href="#work">{projects.length}{zh ? ' 款产品' : ' products'}</a>
+        <span aria-hidden="true">·</span>
+        <a href="#lab" class="project-shortcut">{labCount}{zh ? ' 个项目' : ' projects'}</a>
+        <span aria-hidden="true">·</span>
+        <a href="#writing">{articles.length}{zh ? ' 篇笔记' : ' notes'}</a>
+      </div>
       <div class="motto">
-        <p class="statement">{zh
-          ? <>我想迎着风，<br />做一名无畏的 <em>AI 弄潮儿</em>。</>
-          : <>I’ll ride the <em>AI wave</em><br />into the wind, unafraid.</>}</p>
-        <p class="intro-detail">{zh
-          ? <>我愿一直深耕，<br />与这个时代<em>热烈相拥</em>。</>
-          : <>I’ll keep going deeper into this work and <em>embrace this moment</em> with all my heart.</>}</p>
+        <p class="statement">{zh ? '我想迎着风，做一名无畏的 AI 弄潮儿。' : 'I’ll ride the AI wave into the wind, unafraid.'}</p>
+        <p class="intro-detail">{zh ? '我愿一直深耕，与这个时代热烈相拥。' : 'I’ll keep going deeper into this work and embrace this moment with all my heart.'}</p>
+      </div>
+      <div class="profile-actions">
+        <a class="product-cta" href="#work">{zh ? '查看产品案例' : 'Explore products'}<Icon name="next" size={20} /></a>
+        <a class="writing-shortcut" href="#writing">{zh ? '阅读「拾级日记」' : 'Read my notes'}<Arrow /></a>
       </div>
     </div>
   </div>
-  <div class="directory">
-    <div class="directory-group">
-      <div class="directory-heading">
-        <p>{copy.titles.work}</p>
-        <a href={github + '?tab=repositories'} target="_blank" rel="noreferrer">{copy.allProjects}<Arrow /></a>
+  <figure class="decision-system" aria-labelledby="system-heading">
+    <figcaption id="system-heading" class="mono" lang="en">PRODUCT DECISION SYSTEM</figcaption>
+    <div class="decision-map">
+      <div class="decision-core">
+        <Icon name="target" size={33} />
+        <strong>{zh ? <>产品定义<wbr />与决策</> : 'Product decisions'}</strong>
+        <span class="mono" lang="en"><span>DEFINE</span> <span>TEST</span> <span>REFINE</span></span>
       </div>
-      <div class="previews">
-        {projects.map(project => (
-          <a href={'#' + project.id} class={'preview ' + project.id}>
-            <span class="preview-image"><img src={base + project.image} alt="" width={project.width} height={project.height} loading="lazy" decoding="async" /></span>
-            <span class="preview-copy"><strong>{project.title}</strong><span>{project.summary}</span></span>
-            <Arrow />
+      {projects.map(({ id, title }, i) => {
+        const item = decisions[id];
+        return (
+          <a class={'decision-case ' + id} href={'#' + id} aria-describedby={'example-' + id}>
+            <span class="decision-node input">
+              <span class="node-icon"><Icon name={item.from} size={24} /></span>
+              <span class="node-text">
+                <small class="mono" lang="en">INPUT 0{i + 1}</small>
+                <strong>{item.input}</strong>
+              </span>
+            </span>
+            <span class="connector inbound" aria-hidden="true"></span>
+            <span class="connector outbound" aria-hidden="true"></span>
+            <span class="decision-node output">
+              <span class="node-icon"><Icon name={item.to} size={24} /></span>
+              <span class="node-text">
+                <small class="mono">{title}</small>
+                <strong>{item.output}</strong>
+              </span>
+              <Arrow className="case-arrow" />
+            </span>
           </a>
-        ))}
-      </div>
+        );
+      })}
     </div>
-    <div class="shortcuts">
-      <a class="shortcut experiment-shortcut" href="#lab">
-        <span><Icon name="lab" size={19}/>{copy.titles.lab}<Arrow /></span>
-        <strong>{zh ? '员工手册没写食堂菜谱，AI 该怎么答？' : 'The handbook has no menu. What should AI say?'}</strong>
-        <small>{zh ? '试答 ' + labCount + ' 道题' : 'Try ' + labCount + ' questions'}</small>
-      </a>
-      <a class="shortcut writing-shortcut" href="#writing">
-        <span><Icon name="writing" size={19}/>{copy.titles.writing}<Arrow /></span>
-        <strong>{latest.title}</strong>
-        <small>{zh ? '共 ' + articles.length + ' 篇文章' : articles.length + ' articles'}</small>
-      </a>
+    <div class="case-notes">
+      {projects.map(({id, title}) => (
+        <div class={'case-note ' + id} id={'example-' + id}>
+          <Icon name="verified" size={17} />
+          <p><strong>{title}</strong><span>{decisions[id].example}</span></p>
+        </div>
+      ))}
     </div>
-  </div>
+  </figure>
 </section>

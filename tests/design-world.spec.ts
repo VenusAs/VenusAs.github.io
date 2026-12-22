@@ -74,7 +74,7 @@ test('drag, keyboard, presets and motion toggle work together',async({page})=>{
   await page.locator('#motion').click();
   await expect(page.locator('#motion')).toHaveAccessibleName('Start rotation');
   await page.locator('.cover-enter').click();
-  await page.getByRole('link',{name:'Work', exact:true}).click();
+  await page.getByRole('link',{name:'Products', exact:true}).click();
   await expect(page).toHaveURL(/#work$/);
 });
 

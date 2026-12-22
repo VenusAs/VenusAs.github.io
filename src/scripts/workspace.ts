@@ -1,4 +1,4 @@
-import { panelIds, type PanelId } from '../data/showcase';
+import { desk, panelIds, type PanelId } from '../data/showcase';
 
 const shell = document.querySelector<HTMLElement>('.workspace')!;
 const main = shell.querySelector('main')!;
@@ -146,11 +146,44 @@ function route(focus = false) {
     if (link.dataset.tab === activePanel) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  path.textContent = activePanel;
+  path.textContent = desk.en.tabs[activePanel].toLowerCase();
   language.href = language.dataset.to + (panel ? location.hash : '');
   decks.get(activePanel)?.show(id);
   if (focus) main.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// Only the explicit cover action gets the full entrance. Shared links and
+// history navigation keep their immediate response.
+function enterOverview() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    route(true);
+    return;
+  }
+  const reveal = () => {
+    route(true);
+    if (location.hash !== '#about') return;
+    const ease = 'cubic-bezier(.2,.75,.22,1)';
+    function arrive(selector: string, from: string, delay: number, duration: number, stagger = 0) {
+      shell.querySelectorAll(selector).forEach((element, index) => {
+        element.animate(
+          [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
+          { duration, delay: delay + stagger * index, easing: ease, fill: 'backwards' },
+        );
+      });
+    }
+    arrive('.display-window', 'translateY(14px) scale(.986)', 0, 465);
+    arrive('.rail, .command-bar', 'translateY(8px)', 55, 400);
+    arrive('.intro-text, #system-heading', 'translateY(9px)', 85, 445);
+    arrive('.decision-node.input', 'translateX(-9px)', 125, 350, 32);
+    arrive('.inbound', 'scaleX(0)', 210, 285, 24);
+    arrive('.decision-core', 'scale(.94)', 230, 390);
+    arrive('.outbound', 'scaleX(0)', 305, 280, 24);
+    arrive('.decision-node.output', 'translateX(-8px)', 350, 350, 32);
+    arrive('.case-notes', 'translateY(6px)', 390, 390);
+  };
+  if (document.startViewTransition && !cover.querySelector('[data-slow-frame]')) document.startViewTransition(reveal);
+  else reveal();
 }
 
 main.querySelectorAll<HTMLElement>('[data-collection]').forEach(section => decks.set(section.id, setupCollection(section)));
@@ -169,7 +202,8 @@ document.addEventListener('click', event => {
   if (id !== 'cover' && !document.getElementById(id)?.closest('[data-panel]')) return;
   event.preventDefault();
   setHash(id);
-  route(!link.closest('.rail'));
+  if (link === enter) enterOverview();
+  else route(!link.closest('.rail'));
 });
 window.addEventListener('popstate', () => route());
 window.addEventListener('hashchange', () => route());

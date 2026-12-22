@@ -38,10 +38,17 @@ for (const prefix of ['/', '/en/']) {
       : 'I’ll keep going deeper into this work and embrace this moment with all my heart.');
     await expect(page.locator('#about')).not.toContainText(/[★☆⭐*]|Orca/);
     await expect(page.locator('#about .motto p')).toHaveCount(2);
-    await expect(page.locator('#about .intro a')).toHaveCount(0);
+    await expect(page.locator('#about .product-cta')).toHaveAttribute('href', '#work');
+    await expect(page.locator('.portfolio-counts a')).toHaveText(zh
+      ? ['3 款产品', '3 个项目', '11 篇笔记'] : ['3 products', '3 projects', '11 notes']);
+    await expect(page.locator('#about .decision-case .output .mono')).toHaveText([
+      'Seed Studio', 'Biu-Work', zh ? '映物 Studio' : 'Yingwu Studio',
+    ]);
+    await expect(page.locator('.rail [data-tab=work]')).toHaveAccessibleName(zh ? '产品' : 'Products');
+    await expect(page.locator('.rail [data-tab=lab]')).toHaveAccessibleName(zh ? '项目' : 'Projects');
     const notes = zh ? '笔记' : 'Notes';
     await expect(page.locator('.rail [data-tab=writing]')).toHaveAccessibleName(notes);
-    await expect(page.locator('.writing-shortcut')).toContainText(notes);
+    await expect(page.locator('.writing-shortcut')).toHaveAttribute('href', '#writing');
     await page.locator('.writing-shortcut').click();
     await expect(page.locator('#writing-title')).toHaveText(notes);
   });
@@ -84,6 +91,8 @@ for (const prefix of ['/', '/en/']) {
 
   test(`project examples, lab sources and featured articles in ${prefix}`, async ({ page }) => {
     await page.goto(prefix + '#work');
+    await expect(page.locator('#work-title')).toHaveText(zh ? '产品案例' : 'Product cases');
+    await expect(page.locator('#lab-title')).toHaveText(zh ? '精选项目' : 'Selected projects');
     const cards = page.locator('#work .project');
     await expect(cards.locator('h3')).toHaveText(['Seed Studio', 'Biu-Work', zh ? '映物 Studio' : 'Yingwu Studio']);
     await expect(cards.locator('.project-description')).toContainText(zh

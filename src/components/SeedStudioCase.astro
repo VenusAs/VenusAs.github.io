@@ -41,8 +41,8 @@ const process = [
 </head>
 <body>
   <header class="site-line wrap">
-    <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('精选项目','Selected work')}</span></a>
-    <nav aria-label={t('项目导航','Project navigation')}>
+    <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('产品案例','Product cases')}</span></a>
+    <nav aria-label={t('产品导航','Product navigation')}>
       <a class="lang" href={zh?en:cn} lang={zh?'en':'zh-CN'}>{zh?'English':'中文'}</a>
       <a href={repo}>GitHub ↗</a>
     </nav>
@@ -56,7 +56,7 @@ const process = [
       </div>
       <div class="actions">
         <a href="#demo" class="btn primary">{t('审阅样本','Review samples')} ↓</a>
-        <a href="#review" class="btn">{t('项目复盘','Case notes')}</a>
+        <a href="#review" class="btn">{t('产品复盘','Case notes')}</a>
       </div>
     </section>
     <section id="demo" aria-labelledby="demo-title">
@@ -108,7 +108,7 @@ const process = [
       <p class="fine">{t('补产使用同场景的备用历史样本。线上演示不需要密钥，不会调用模型。','Refills use reserve examples from the same scenario. No API key or model calls are involved.')}</p>
     </section>
     <section class="story" id="review" aria-labelledby="review-title">
-      <p class="kicker">{t('项目复盘　/　样本 L06','Case notes　/　Sample L06')}</p>
+      <p class="kicker">{t('产品复盘　/　样本 L06','Case notes　/　Sample L06')}</p>
       <h2 id="review-title">{t('审核模型漏读了一句话。','The reviewer missed a sentence.')}</h2>
       <p class="lead">{t('买家问，为什么买了三件商品，物流页只有两个单号？模型给出的回答是','A buyer ordered three items. Why were only two tracking numbers visible? The generated reply read')}</p>
       <blockquote>{t('订单可能分多个包裹发货。','The order may ship in separate parcels. ')}<mark>{t('未发货的商品暂无运单号','Items that haven’t shipped have no tracking number yet')}</mark>{t('，请在订单详情逐个查看各包裹状态。','. Check each parcel in your order details.')}</blockquote>
@@ -137,7 +137,7 @@ const process = [
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>Venus　/　Seed Studio</span><a href={home+'#work'}>← {t('返回项目','All projects')}</a></footer>
+  <footer class="wrap"><span>Venus　/　Seed Studio</span><a href={home+'#work'}>← {t('返回产品','All products')}</a></footer>
   <script>
     import { mount } from '../scripts/seed-studio';
     mount();

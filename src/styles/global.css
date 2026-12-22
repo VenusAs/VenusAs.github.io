@@ -127,7 +127,7 @@ dialog::backdrop { background: #000d; }
   .article-copy { padding-right: 1.5rem; }
   .section-description { max-width: 36em; margin-top: .9rem; }
 }
-@media (max-width: 40rem) {
+@media (max-width: 46rem) {
   :root { --header-height: 7rem; }
   .nav { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: .25rem .75rem; }
   .logo { font-size: 1.2rem; gap: .56rem; }
@@ -138,6 +138,8 @@ dialog::backdrop { background: #000d; }
   .nav-links li:last-child a { justify-content: flex-end; }
   .nav-tools { gap: .4rem; }
   .nav-tools, .nav-links { font-size: .87rem; }
+}
+@media (max-width: 40rem) {
   .section-description { line-height: 1.85; font-size: 1rem; }
   .text-link { font-size: .9rem; gap: .6rem; }
   .dialog-bottom { gap: .85rem; }

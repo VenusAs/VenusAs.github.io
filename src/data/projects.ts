@@ -1,7 +1,7 @@
 import { github, type Locale } from './profile';
 
 export interface Project {
-  id: string;
+  id: 'seed' | 'biu' | 'yingwu';
   title: string;
   category: string;
   summary: string;

@@ -3,7 +3,7 @@ import { expect, test } from './shared';
 test('project shortcuts, adjacent cards, history, language and reload retain a shareable selection', async ({page}) => {
   await page.goto('/');
   await page.locator('.cover-enter').click();
-  await page.locator('.preview.biu').click();
+  await page.locator('.decision-case.biu .output').click();
   const active = page.locator('#work [data-offset="0"]');
   await expect(active).toHaveId('biu');
   await expect(page).toHaveURL(/\/#biu$/);

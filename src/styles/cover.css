@@ -81,10 +81,22 @@
 .cover-enter:hover { background: #ccffe7; }
 .cover-enter:hover svg { transform: translateX(.3rem); }
 @media (prefers-reduced-motion: no-preference) {
-  .cover-story, .cover-identity, .cover-enter { animation: cover-in .44s ease-out; }
-  .workspace:not([data-cover]) .directory { animation: cover-in .38s ease-out; }
+  /* Keep the screen blend on the animated element so black stays transparent. */
+  .scene-frame { animation: cover-art-in .74s cubic-bezier(.2,.75,.22,1) backwards; }
+  .cover-identity, .cover-story, .cover-enter { animation: cover-in .5s cubic-bezier(.2,.75,.22,1) backwards; }
+  .cover-story { animation-delay: .12s; }
+  .cover-enter { animation-delay: .21s; }
+  /* Fade the outgoing glass scene over the new, already interactive window. */
+  .mast { view-transition-name: mast; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(mast) { z-index: 2; animation-duration: .36s; animation-timing-function: cubic-bezier(.2,.75,.22,1); }
+  ::view-transition-old(mast) { display: none; }
+  ::view-transition-new(mast), ::view-transition-group(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: cover-out .32s ease-out both; }
 }
-@keyframes cover-in { from { opacity: .2; transform: translateY(7px); } }
+@keyframes cover-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cover-art-in { from { opacity: .15; transform: translateY(8px) scale(.955); } }
+@keyframes cover-out { to { opacity: 0; transform: scale(1.03); } }
 @media (orientation: portrait), (max-width: 52rem) and (min-height: 42rem) {
   .cover-art { width: min(98vw, 85svh, 58rem); max-width: max(15rem, 125svh - 26rem); margin: 1.1svh 0 1.8svh; }
   .scene-frame { aspect-ratio: 1.48; }

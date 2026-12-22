@@ -16,9 +16,11 @@ test('the root always opens on the cover, and Enter opens a distinct overview', 
   await expect(page).toHaveURL(/\/#about$/);
   await expect(cover).toBeHidden();
   await expect(page.locator('.rail a:visible')).toHaveCount(5);
-  await expect(page.locator('#about .preview:visible')).toHaveCount(3);
-  await expect(page.locator('.preview-copy strong')).toHaveText(['Seed Studio','Biu-Work','映物 Studio']);
-  await expect(page.locator('#about .shortcut:visible')).toHaveCount(2);
+  await expect(page.locator('#about .decision-case:visible')).toHaveCount(3);
+  await expect(page.locator('.decision-case .output .mono')).toHaveText(['Seed Studio','Biu-Work','映物 Studio']);
+  await expect(page.locator('.decision-core')).toContainText('产品定义与决策');
+  await expect(page.locator('.decision-node:visible')).toHaveCount(6);
+  expect(await page.locator('#about').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.goBack();
   await expect(cover).toBeVisible();
   await page.goForward();
@@ -33,7 +35,12 @@ test('the root always opens on the cover, and Enter opens a distinct overview', 
 test('overview shortcuts, deep links and translations keep the requested view', async ({page}) => {
   await page.goto('/#about');
   await expect(page.locator('#cover')).toBeHidden();
-  await page.locator('.experiment-shortcut').click();
+  await page.locator('.product-cta').click();
+  await expect(page.locator('[data-location]')).toHaveText('products');
+  await expect(page.locator('#seed')).toHaveAttribute('data-offset','0');
+  await page.goBack();
+  await page.locator('.project-shortcut').click();
+  await expect(page.locator('[data-location]')).toHaveText('projects');
   await expect(page.locator('#knowledge')).toHaveAttribute('data-offset','0');
   await page.goBack();
   await page.locator('.writing-shortcut').click();
@@ -69,8 +76,46 @@ test.describe('touch cover', () => {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await page.locator('.cover-enter').tap();
-    await page.locator('.preview.seed').tap();
+    await page.locator('.decision-case.seed .output').tap();
     await expect(page.locator('#seed')).toHaveAttribute('data-offset','0');
     await expect(page.locator('.rail')).toBeInViewport();
   });
+});
+
+test('decision pairs explain and open the corresponding product using mouse and keyboard', async ({page}) => {
+  await page.goto('/#about');
+  const notes = page.locator('.case-note:visible');
+  await expect(notes).toHaveCount(1);
+  await expect(notes).toContainText('差旅预算');
+  await page.locator('.seed .input').hover();
+  await expect(notes).toContainText('对照原文改判');
+  await page.locator('.yingwu .output').hover();
+  await expect(notes).toContainText('拍摄方案');
+  await page.mouse.move(0, 0);
+  await page.locator('.writing-shortcut').focus();
+  for (const id of ['seed', 'biu', 'yingwu']) {
+    await page.keyboard.press('Tab');
+    const link = page.locator('.decision-case.' + id);
+    await expect(link).toBeFocused();
+    await expect(link).toHaveAttribute('href', '#' + id);
+    await expect(notes).toHaveId('example-' + id);
+  }
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#work [data-offset="0"]')).toHaveId('yingwu');
+});
+
+test('entry animates the decision map once and keeps the next navigation responsive', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.locator('.cover-enter').click();
+  const output = page.locator('.decision-case.yingwu .output');
+  await expect.poll(() => output.evaluate(node => node.getAnimations().length)).toBeGreaterThan(0);
+  await page.locator('.rail [data-tab=lab]').click();
+  await expect(page.locator('#lab')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#about')).toBeVisible();
+  await expect.poll(() => output.evaluate(node => node.getAnimations().length)).toBe(0);
+  await page.reload();
+  await expect(output).toBeVisible();
+  expect(await output.evaluate(node => node.getAnimations().length)).toBe(0);
 });

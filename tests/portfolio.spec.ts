@@ -30,7 +30,7 @@ for (const [route, lang, greeting, projects] of [
     await expect(page.locator('#contact a[href*="github.com"]')).toHaveAttribute('href', github);
     await expect(page.locator('.command-bar')).toContainText('孙启明');
     await expect(page.locator('.rail a')).toHaveCount(5);
-    await expect(page.locator('.preview')).toHaveCount(3);
+    await expect(page.locator('#about .decision-case')).toHaveCount(3);
     await expect(page.locator('.experiment')).toHaveCount(3);
     const loaded = await page.locator('.project-visual img, .poster').evaluateAll(async images => {
       await Promise.all(images.map(image => {
@@ -123,9 +123,17 @@ test('copy the public email and retain the mail link', async ({page,context}) =>
 test('mobile, tablet, desktop and 200% text fit without horizontal scrolling', async ({page}) => {
   for (const route of ['/', '/en/', '/writing/', '/en/writing/', '/writing/rag/']) {
     await page.goto(route);
-    for (const width of [1440,1024,834,768,430,390,360,320]) {
+    for (const width of [1440,1024,834,768,700,641,430,390,360,320]) {
       await page.setViewportSize({width, height: 900});
       expect(await page.evaluate(() => document.documentElement.scrollWidth), route + ' at ' + width).toBeLessThanOrEqual(width);
+      if (route === '/en/writing/') {
+        const lines = await page.locator('.nav-links a').evaluateAll(links => links.map(link => {
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          return range.getClientRects().length;
+        }));
+        expect(lines, 'Reading navigation at ' + width).toEqual([1, 1, 1, 1, 1]);
+      }
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route + ' at 200%').toBeLessThanOrEqual(320);

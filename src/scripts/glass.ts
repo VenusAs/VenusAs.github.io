@@ -38,6 +38,7 @@ async function loadGlass() {
 }
 
 export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
+  const cover = frame.closest<HTMLElement>('#cover')!;
   const controls = document.querySelector<HTMLElement>('.controls')!;
   const motion = document.querySelector<HTMLButtonElement>('#motion')!;
   const dots = Array.from(controls.querySelectorAll('.dot'));
@@ -345,7 +346,9 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
 
   function animate(time: number) {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || cover.hidden) return;
+    // Below 20 fps an extra view-transition snapshot can cost an entire glass frame.
+    frame.toggleAttribute('data-slow-frame', autoplay && time - previousTime > 50);
     const dt = Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
     const speed = dt * 60;
