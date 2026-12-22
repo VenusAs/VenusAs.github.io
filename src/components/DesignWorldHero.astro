@@ -20,7 +20,7 @@ const zh = locale === 'zh';
       <div class="scene-frame" id="scene-frame">
         <picture>
           <source media="(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)" width="1184" height="800" srcset={import.meta.env.BASE_URL + 'images/venus-mobile-still.webp'} />
-          <img class="poster" fetchpriority="high" width="1792" height="800" src={import.meta.env.BASE_URL + 'images/venus-still.webp'} alt="Venus." />
+          <img class="poster" fetchpriority="high" width="1792" height="800" src={import.meta.env.BASE_URL + 'images/venus-still.webp'} alt={zh ? 'Venus 字标、金星与玻璃立方体' : 'Venus wordmark with the planet and a glass cube'} />
         </picture>
         <canvas id="scene" aria-label={copy.canvas} aria-hidden="true" role="img"></canvas>
       </div>

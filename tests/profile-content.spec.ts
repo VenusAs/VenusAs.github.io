@@ -15,6 +15,11 @@ for (const prefix of ['/', '/en/']) {
   test(`the cover and profile use the published identity in ${prefix}`, async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
     await page.goto(prefix);
+    const planet = page.locator('.mast img.logo-mark');
+    await expect(planet).toHaveAttribute('src', '/images/venus-avatar.png');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/images/venus-avatar.png');
+    await planet.evaluate((image: HTMLImageElement) => image.decode());
+    await expect(page.locator('.poster')).toHaveAttribute('alt', /金星|planet/);
     await expect(page.locator('.cover-identity')).toContainText(role);
     await expect(page.locator('.cover-story p')).toHaveText(zh ? [
       '古人把清晨的金星叫作「启明」。',
@@ -26,21 +31,55 @@ for (const prefix of ['/', '/en/']) {
     await page.locator('.cover-enter').click();
     await expect(page.locator('#about .profession')).toHaveText(role);
     await expect(page.locator('#about .statement')).toHaveText(zh
-      ? '我想迎着风，做一名无畏的AI弄潮儿。'
+      ? '我想迎着风，做一名无畏的 AI 弄潮儿。'
       : 'I’ll ride the AI wave into the wind, unafraid.', { useInnerText: !zh });
-    await expect(page.locator('#about .intro-detail')).toContainText(zh
+    await expect(page.locator('#about .intro-detail')).toHaveText(zh
       ? '我愿一直深耕，与这个时代热烈相拥。'
       : 'I’ll keep going deeper into this work and embrace this moment with all my heart.');
     await expect(page.locator('#about')).not.toContainText(/[★☆⭐*]|Orca/);
-    const links = page.locator('#about .intro-detail a');
-    await expect(links.first()).toHaveAttribute('href', '/writing/model-selection/');
-    await expect(links.last()).toHaveAttribute('href', '/writing/rag/');
-    await page.locator('.intro-links a[href="#contact"]').click();
+    await expect(page.locator('#about .motto p')).toHaveCount(2);
+    await expect(page.locator('#about .intro a')).toHaveCount(0);
+    const notes = zh ? '笔记' : 'Notes';
+    await expect(page.locator('.rail [data-tab=writing]')).toHaveAccessibleName(notes);
+    await expect(page.locator('.writing-shortcut')).toContainText(notes);
+    await page.locator('.writing-shortcut').click();
+    await expect(page.locator('#writing-title')).toHaveText(notes);
+  });
+
+  test(`contact channels and links to public work in ${prefix}`, async ({ page }) => {
+    await page.goto(prefix + '#contact');
+    await expect(page.locator('#contact-title')).toHaveText(zh
+      ? '联系我，或继续查看公开作品。'
+      : 'Get in touch or explore my work.', { useInnerText: !zh });
+    await expect(page.locator('#contact .contact-kind')).toHaveText(zh
+      ? ['邮箱', '电话', 'GitHub', '微信公众号']
+      : ['Email', 'Phone', 'GitHub', 'WeChat Official Account']);
     await expect(page.locator('.contact-email')).toHaveText('sunqmpubg@126.com');
-    await expect(page.locator('#contact a.contact-item')).toHaveText([
-      'GitHub@VenusAs', zh ? '微信公众号拾级日记' : 'WeChat articles拾级日记', zh ? '订阅文章RSS' : 'SubscribeRSS',
-    ]);
-    await expect(page.locator('#contact a.contact-item').nth(1)).toHaveAttribute('href', prefix + 'writing/');
+    await expect(page.locator('#contact a[href="tel:+8613292213567"]')).toContainText('+8613292213567');
+    await expect(page.locator(`#contact a[href="${github}"]`)).toContainText('@VenusAs');
+    await expect(page.locator('#contact a[href="#knowledge"]')).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1440, 881, 390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await page.locator('#contact').evaluate(panel => {
+        const row = panel.querySelector('.contact-item')!;
+        const title = panel.querySelector('h2')!;
+        return {
+          titleLines: Math.round(title.clientHeight / parseFloat(getComputedStyle(title).lineHeight)),
+          emailLines: panel.querySelector('.contact-email')!.getClientRects().length,
+          fits: row.scrollWidth <= row.clientWidth,
+        };
+      });
+      expect(layout, `Contact at ${width}px`).toEqual({ titleLines: 2, emailLines: 1, fits: true });
+    }
+    await page.locator('#contact-title a').click();
+    await expect(page.locator('#work-title')).toBeInViewport();
+    await page.locator('.rail [data-tab=contact]').click();
+    await page.locator('#contact a').filter({ hasText: '拾级日记' }).click();
+    await expect(page).toHaveURL(prefix + 'writing/');
+    await expect(page.locator('.nav img.logo-mark')).toHaveAttribute('src', '/images/venus-avatar.png');
+    await expect(page.locator('.back')).toContainText(zh ? '返回笔记' : 'Back to notes');
+    await expect(page.locator('.article-list a[href^="https://mp.weixin.qq.com/"]')).toHaveCount(11);
   });
 
   test(`project examples, lab sources and featured articles in ${prefix}`, async ({ page }) => {

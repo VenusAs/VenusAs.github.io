@@ -1,15 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import Arrow from './Arrow.astro';
 import DesignWorldHero from './DesignWorldHero.astro';
 import Overview from './Overview.astro';
+import ContactPanel from './ContactPanel.astro';
 import Showcase from './Showcase.astro';
 import ProjectEntry from './ProjectEntry.astro';
 import ExperimentCard from './ExperimentCard.astro';
 import WritingCard from './WritingCard.astro';
 import QuickFind from './QuickFind.astro';
-import { email, github, profile, type Locale } from '../data/profile';
+import { github, profile, type Locale } from '../data/profile';
 import { getProjects } from '../data/projects';
 import { getLabs } from '../data/labs';
 import { desk, panelIds } from '../data/showcase';
@@ -22,7 +24,7 @@ import '../styles/overview.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const content = profile[locale];
-const { writing, contact } = content;
+const { writing } = content;
 const copy = desk[locale];
 const projects = getProjects(locale);
 const labs = getLabs(locale);
@@ -31,11 +33,6 @@ const base = import.meta.env.BASE_URL;
 const archive = base + (locale === 'en' ? 'en/' : '') + 'writing/';
 const other = locale === 'zh' ? 'en' : 'zh-CN';
 const languageUrl = base + (locale === 'zh' ? 'en/' : '');
-const destinations = [
-  { icon: 'github', name: 'GitHub', label: '@VenusAs', url: github },
-  { icon: 'writing', name: copy.journal, label: writing.heading, url: archive },
-  { icon: 'rss', name: copy.feed, label: 'RSS', url: base + 'rss.xml' },
-] as const;
 ---
 <BaseLayout locale={locale}>
   <div class="workspace">
@@ -46,9 +43,7 @@ const destinations = [
       }
     </script>
     <header class="mast" id="top">
-      <a href="#cover" class="logo" aria-label={`VenusAs · ${content.home}`}>
-        <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
-      </a>
+      <Brand href="#cover" home={content.home} />
       <div class="mast-tools">
         <button type="button" class="find-small" data-find aria-label={copy.search} aria-haspopup="dialog" hidden><Icon name="search" size={19} /></button>
         <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
@@ -93,33 +88,7 @@ const destinations = [
         <a slot="link" href={archive}>{writing.all(articles.length)}<Arrow /></a>
         {featured.map((entry, index) => <WritingCard locale={locale} entry={entry} index={index} />)}
       </Showcase>
-      <section class="panel contact-panel" id="contact" data-panel aria-labelledby="contact-title">
-        <div class="invitation">
-          <p class="hello mono">GET IN TOUCH</p>
-          <h2 id="contact-title">{locale === 'zh' ? <>聊聊你的<br /><em>AI</em> 实验？</> : <>What’s your next<br /><em>AI</em> experiment?</>}</h2>
-          <p class="intro-detail">{contact.body}</p>
-          <a class="action-text" href="#knowledge">{locale === 'zh' ? '试答一道知识库问题' : 'Try a knowledge base question'}<Icon name="next" size={17} /></a>
-        </div>
-        <div class="contact-list">
-          <div class="contact-item">
-            <span class="contact-icon"><Icon name="mail" size={22} /></span>
-            <div>
-              <span>{copy.mail}</span>
-              <a class="contact-email" href={'mailto:' + email}>{email}</a>
-            </div>
-            <button type="button" class="copy-button" title={contact.copy} data-success={contact.copied} data-failure={contact.failed} hidden>
-              <Icon name="copy" size={18} /><span role="status">{contact.copy}</span>
-            </button>
-          </div>
-          {destinations.map(item => (
-            <a class="contact-item" href={item.url} target={item.url === github ? '_blank' : undefined} rel={item.url === github ? 'noreferrer' : undefined}>
-              <span class="contact-icon"><Icon name={item.icon} size={22} /></span>
-              <span><span>{item.name}</span>{item.label}</span>
-              <Arrow />
-            </a>
-          ))}
-        </div>
-      </section>
+      <ContactPanel locale={locale} archive={archive} />
     </main>
     <footer class="command-bar">
       <button type="button" data-find hidden class="quick-trigger" aria-haspopup="dialog" aria-label={copy.search}>

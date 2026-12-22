@@ -4,6 +4,7 @@ export type Locale = 'zh' | 'en';
 export const isDemo = false;
 export const github = 'https://github.com/VenusAs';
 export const email = 'sunqmpubg@126.com';
+export const phone = '+8613292213567';
 export const knowledgeBase = github + '/RAG-enterprise-kb';
 
 export const profile = {
@@ -18,9 +19,7 @@ export const profile = {
     switchLanguage: 'Switch to English',
     hero: {
       greeting: '嗨，我是孙启明。',
-      intro: '我愿一直深耕，与这个时代热烈相拥。',
-      action: '查看项目',
-      canvas: '可旋转的 Venus 玻璃立方体。拖动或按左右方向键旋转。',
+      canvas: '金星点缀的 Venus 字标与玻璃立方体。拖动或按左右方向键旋转。',
       left: '向左旋转', right: '向右旋转', pause: '暂停自动旋转', play: '开启自动旋转',
       view: '立方体视角',
     },
@@ -35,11 +34,9 @@ export const profile = {
       all: (count: number) => `查看全部 ${count} 篇文章`,
       wechat: '微信原文',
       onGithub: '在 GitHub 阅读',
-      back: '返回写作',
+      back: '返回笔记',
     },
     contact: {
-      label: '联系我',
-      body: '试过这里的项目，或读过「拾级日记」里的文章？欢迎给我写信，聊聊你的发现和疑问。',
       copy: '复制邮箱', copied: '已复制', failed: '请选中邮箱地址复制',
     },
     backToTop: '回到顶部',
@@ -55,9 +52,7 @@ export const profile = {
     switchLanguage: '切换到中文',
     hero: {
       greeting: 'Hi, I’m Venus.',
-      intro: 'I’ll keep going deeper into this work and embrace this moment with all my heart.',
-      action: 'View projects',
-      canvas: 'Rotatable glass cube over the name Venus. Drag or use the left and right arrow keys to rotate.',
+      canvas: 'Rotatable glass cube over the Venus wordmark with a planet at the upper right. Drag or use the left and right arrow keys to rotate.',
       left: 'Rotate left', right: 'Rotate right', pause: 'Pause rotation', play: 'Start rotation',
       view: 'Cube view',
     },
@@ -72,11 +67,9 @@ export const profile = {
       all: (count: number) => `Browse all ${count} articles`,
       wechat: 'WeChat',
       onGithub: 'Read on GitHub',
-      back: 'Back to writing',
+      back: 'Back to notes',
     },
     contact: {
-      label: 'Contact',
-      body: 'Tried a project or read an article from 拾级日记? I’d love to hear what you noticed and what you’re curious about.',
       copy: 'Copy email', copied: 'Copied', failed: 'Select the address to copy it',
     },
     backToTop: 'Back to top',

@@ -93,7 +93,7 @@ test('keyboard shortcut, language switch, section anchors and Seed Studio round 
   await page.locator('.language-switch').click();
   await expect(page).toHaveURL(/\/en\/$/);
   await page.locator('.cover-enter').click();
-  await page.locator('.cta').click();
+  await page.locator('.rail [data-tab=work]').click();
   await expect(page).toHaveURL(/\/en\/#work$/);
   await expect(page.locator('#work-title')).toBeInViewport();
   await page.locator('#seed .demo-link').click();

@@ -1,0 +1,8 @@
+---
+interface Props { href: string; home: string }
+const { href, home } = Astro.props;
+---
+<a href={href} class="logo" aria-label={`VenusAs · ${home}`}>
+  <img class="logo-mark" src={import.meta.env.BASE_URL + 'images/venus-avatar.png'} alt="" width="460" height="460" />
+  <span><b>Venus</b>As</span>
+</a>

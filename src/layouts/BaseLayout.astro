@@ -4,6 +4,7 @@ import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-700.css';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import Brand from '../components/Brand.astro';
 import { desk } from '../data/showcase';
 import { github, isDemo, profile, type Locale } from '../data/profile';
 
@@ -41,7 +42,7 @@ const nav = Object.entries(desk[locale].tabs);
     <meta name="author" content={content.name} />
     <meta name="generator" content={Astro.generator} />
     {isDemo && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
+    <link rel="icon" type="image/png" href={base + 'images/venus-avatar.png'} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="拾级日记" href={absolute(base + 'rss.xml')} />
     {!isArticle && <>
@@ -65,9 +66,7 @@ const nav = Object.entries(desk[locale].tabs);
     <a class="skip-link" href="#main-content">{content.skipLink}</a>
     {isHome ? <slot /> : <>
       <header class="nav container" id="top">
-        <a href={home} class="logo" aria-label={`VenusAs · ${content.home}`}>
-          <i class="logo-mark" aria-hidden="true"></i><span><b>Venus</b>As</span>
-        </a>
+        <Brand href={home} home={content.home} />
         <nav aria-label={content.navLabel}>
           <ul class="nav-links">
             {nav.map(([section, label]) => (

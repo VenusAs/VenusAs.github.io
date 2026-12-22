@@ -1,5 +1,5 @@
 ---
-import { github, profile, type Locale } from '../data/profile';
+import { github, type Locale } from '../data/profile';
 import { desk } from '../data/showcase';
 import type { Project } from '../data/projects';
 import { articles, localize } from '../data/writing';
@@ -8,30 +8,23 @@ import Arrow from './Arrow.astro';
 
 interface Props { locale: Locale; projects: Project[]; labCount: number }
 const { locale, projects, labCount } = Astro.props;
-const { hero, contact } = profile[locale];
 const zh = locale === 'zh';
 const base = import.meta.env.BASE_URL;
-const archive = base + 'writing/';
 const latest = localize(articles[0], locale);
 const copy = desk[locale];
 ---
 <section class="panel overview" id="about" data-panel aria-labelledby="intro-title">
   <div class="intro" id="hero">
     <div class="intro-text">
-      <p class="hello mono">{zh ? 'HELLO, I’M VENUS' : 'HELLO, I’M 孙启明'}</p>
-      <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}<i></i></p>
+      <p class="nameplate" aria-hidden="true">{zh ? '孙启明' : 'Venus'}</p>
       <p class="profession">AI Builder<span aria-hidden="true"> | </span>AI Product Manager</p>
-      <p class="statement">{zh
-        ? <>我想<em>迎着风</em>，<br />做一名无畏的AI弄潮儿。</>
-        : <>I’ll ride the <em>AI wave</em><br />into the wind, unafraid.</>}</p>
-      <p class="intro-detail">
-        {hero.intro}{zh
-          ? <>在「拾级日记」里，我记录了<a href={archive + 'model-selection/'}>六组模型测试</a>，也用<a href={archive + 'rag/'}>同一套 20 道题</a>比较了三种知识库。</>
-          : <> On WeChat, I share my <a href={archive + 'model-selection/'} hreflang="zh-CN">model tests</a> and <a href={archive + 'rag/'} hreflang="zh-CN">RAG experiments</a>.</>}
-      </p>
-      <div class="intro-links">
-        <a href="#work" class="cta">{hero.action}<Icon name="next" size={19} /></a>
-        <a class="action-text" href="#contact">{contact.label}<Arrow /></a>
+      <div class="motto">
+        <p class="statement">{zh
+          ? <>我想迎着风，<br />做一名无畏的 <em>AI 弄潮儿</em>。</>
+          : <>I’ll ride the <em>AI wave</em><br />into the wind, unafraid.</>}</p>
+        <p class="intro-detail">{zh
+          ? <>我愿一直深耕，<br />与这个时代<em>热烈相拥</em>。</>
+          : <>I’ll keep going deeper into this work and <em>embrace this moment</em> with all my heart.</>}</p>
       </div>
     </div>
   </div>

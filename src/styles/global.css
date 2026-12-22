@@ -42,7 +42,7 @@ main:focus { outline: 0; }
 .nav, .nav-links, .nav-tools, .nav a, .logo { display: flex; align-items: center; }
 .nav { position: relative; z-index: 1; height: var(--header-height); gap: clamp(1.6rem, 4vw, 4.5rem); }
 .logo { margin-right: auto; gap: .8rem; font-size: clamp(1.2rem, 1.6vw, 1.5rem); letter-spacing: -.04em; }
-.logo-mark { display: inline-block; width: .86em; height: 1.72em; background: #fff; border-radius: 0 100vh 100vh 0; }
+.logo-mark { display: block; flex: none; width: 2.25em; height: 2.25em; border-radius: 50%; }
 .nav a { min-height: 44px; justify-content: center; }
 .nav-links { gap: clamp(1.75rem, 3.3vw, 3.5rem); font-size: .94rem; }
 .nav-links a { position: relative; }

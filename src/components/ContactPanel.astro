@@ -1,0 +1,52 @@
+---
+import { email, github, phone, profile, type Locale } from '../data/profile';
+import { desk } from '../data/showcase';
+import Arrow from './Arrow.astro';
+import Icon from './Icon.astro';
+import '../styles/contact.css';
+
+interface Props { locale: Locale; archive: string }
+const { locale, archive } = Astro.props;
+const { contact, writing } = profile[locale];
+const copy = desk[locale];
+const zh = locale === 'zh';
+const destinations = [
+  { icon: 'phone', name: copy.phone, label: phone, url: 'tel:' + phone },
+  { icon: 'github', name: 'GitHub', label: '@VenusAs', url: github },
+  { icon: 'wechat', name: copy.journal, label: writing.heading, url: archive },
+] as const;
+---
+<section class="panel contact-panel" id="contact" data-panel aria-labelledby="contact-title">
+  <div class="invitation">
+    <p class="contact-label mono" lang="en">CONTACT</p>
+    <h2 id="contact-title">{zh
+      ? <>联系我，<br />或继续查看<a href="#work">公开作品</a>。</>
+      : <>Get in touch<br />or explore <a href="#work">my work</a>.</>}</h2>
+    <p class="contact-detail">{zh
+      ? <>可通过邮箱或电话联系我。<br />项目在 GitHub，笔记在微信公众号。</>
+      : <>Email or call me directly.<br />Projects on GitHub, notes on WeChat.</>}</p>
+  </div>
+  <div class="contact-list">
+    <p class="contact-heading mono" lang="en"><Icon name="mail" size={24} />CHANNELS OPEN</p>
+    <div class="contact-item">
+      <span class="contact-icon"><Icon name="mail" /></span>
+      <div class="contact-info">
+        <span class="contact-kind">{copy.mail}</span>
+        <a class="contact-email" href={'mailto:' + email}>{email}</a>
+      </div>
+      <button type="button" class="copy-button" aria-label={contact.copy} title={contact.copy} data-success={contact.copied} data-failure={contact.failed} hidden>
+        <Icon name="copy" size={18} /><span role="status"></span>
+      </button>
+    </div>
+    {destinations.map(item => (
+      <a class="contact-item" href={item.url} target={item.url === github ? '_blank' : undefined} rel={item.url === github ? 'noreferrer' : undefined}>
+        <span class="contact-icon"><Icon name={item.icon} /></span>
+        <span class="contact-info">
+          <span class="contact-kind">{item.name}</span>
+          <span lang={item.icon === 'wechat' ? 'zh-CN' : undefined}>{item.label}</span>
+        </span>
+        {item.icon === 'phone' ? <Icon name="next" /> : <Arrow />}
+      </a>
+    ))}
+  </div>
+</section>

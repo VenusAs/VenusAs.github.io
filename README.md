@@ -6,19 +6,19 @@
 
 ## 主页怎么逛
 
-打开主页会先看到独立封面。可以拖动 Venus 玻璃立方体，也可以直接点击「进入主页」或按回车，打开[导航页](https://venusas.github.io/#about)。点击左上角 VenusAs 回到封面。
+打开主页会先看到独立封面，左上角和 Venus 字标旁是与 GitHub 主页相同的金星。可以拖动 Venus 玻璃立方体，也可以直接点击「进入主页」或按回车，打开[导航页](https://venusas.github.io/#about)。点击左上角 VenusAs 回到封面。
 
 栏目和项目的直达链接会跳过封面。桌面版使用左侧导航，手机将五个入口横排在顶部。切换栏目时网址会同步更新，复制链接、刷新、后退和切换语言都能回到相应的内容。
 
 | 栏目 | 内容 |
 | --- | --- |
-| [关于](https://venusas.github.io/#about) | 我的介绍、三个项目的截图与简介、AI 实验室和拾级日记入口 |
+| [关于](https://venusas.github.io/#about) | 个人自述、三个项目的截图与简介、AI 实验室和笔记入口 |
 | [项目](https://venusas.github.io/#work) | [Seed Studio](https://venusas.github.io/#seed)、[Biu-Work](https://venusas.github.io/#biu) 和 [映物 Studio](https://venusas.github.io/#yingwu) 的产品截图、交互演示及源码 |
 | [实验](https://venusas.github.io/#lab) | 来自[企业知识库](https://venusas.github.io/#knowledge)、[拾级客服](https://venusas.github.io/#support)和 [FactoryGuard](https://venusas.github.io/#guard) 的三道选择题。选择后可以看到项目采用的判断和依据 |
-| [写作](https://venusas.github.io/#writing) | 四篇精选文章、[全部文章](https://venusas.github.io/writing/)和[英文导读](https://venusas.github.io/en/writing/)，正文保留中文 |
-| [联系](https://venusas.github.io/#contact) | 邮件、GitHub、公众号文章和 [RSS](https://venusas.github.io/rss.xml) |
+| [笔记](https://venusas.github.io/#writing) | 四篇精选文章、[全部文章](https://venusas.github.io/writing/)和[英文导读](https://venusas.github.io/en/writing/)，正文保留中文，目录页提供 [RSS 订阅](https://venusas.github.io/rss.xml) |
+| [联系](https://venusas.github.io/#contact) | 邮箱、电话、GitHub 和微信公众号「拾级日记」 |
 
-项目、实验和写作都可以切换到列表视图。卡片视图支持点击相邻卡片、方向键、触摸滑动和底部分页。按 `Ctrl K`、`⌘ K` 或 `/` 打开站内搜索，用上下方向键选择、回车打开。点窗口右上角可以放大展示区，按 `Esc` 返回。搜索和实验答题都在本地完成。
+项目、实验和笔记都可以切换到列表视图。卡片视图支持点击相邻卡片、方向键、触摸滑动和底部分页。按 `Ctrl K`、`⌘ K` 或 `/` 打开站内搜索，用上下方向键选择、回车打开。点窗口右上角可以放大展示区，按 `Esc` 返回。搜索和实验答题都在本地完成。
 
 [Seed Studio 的物流客服工作台](https://venusas.github.io/projects/seed-studio/#demo)可以逐条审阅样本、改判、按场景补齐和导出 CSV。Biu-Work 和映物 Studio 使用公开录屏制作分步演示，可放大截图、用方向键翻页。关闭 JavaScript 时会顺序展示各栏目，并保留各项目的原始链接和实验解说。
 

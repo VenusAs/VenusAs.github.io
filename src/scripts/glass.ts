@@ -42,7 +42,8 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
   const motion = document.querySelector<HTMLButtonElement>('#motion')!;
   const dots = Array.from(controls.querySelectorAll('.dot'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const [model] = await Promise.all([loadGlass(), document.fonts.load('800 100px Poppins')]);
+  const planet = document.querySelector<HTMLImageElement>('.mast .logo-mark')!;
+  const [model] = await Promise.all([loadGlass(), document.fonts.load('800 100px Poppins'), planet.decode()]);
   const geometry = model || new RoundedBoxGeometry(1, 1, 1, 8, 0.12);
   geometry.center();
   const size = geometry.boundingBox!.getSize(new THREE.Vector3());
@@ -258,9 +259,22 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
     ctx.font = `800 ${fs}px Poppins, sans-serif`;
     ctx.letterSpacing = `${fs * -0.033}px`;
     ctx.fillStyle = '#e9e9e9';
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText('Venus.', width / 2 - 0.0165 * fs, height / 2 + fs * 0.352, width * 0.835);
+    // Center the ink, then anchor the same planet as the GitHub cover to the top of the s.
+    const word = ctx.measureText('Venus');
+    const left = (width + word.actualBoundingBoxLeft - word.actualBoundingBoxRight) / 2;
+    const baseline = height / 2 + fs * 0.352;
+    ctx.fillText('Venus', left, baseline);
+    const diameter = fs * (narrow ? 0.435 : 0.373);
+    const x = left + word.actualBoundingBoxRight + diameter * 0.30;
+    const y = baseline - ctx.measureText('s').actualBoundingBoxAscent - diameter * 0.265;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, diameter / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(planet, x - diameter / 2, y - diameter / 2, diameter, diameter);
+    ctx.restore();
     headlineTexture.needsUpdate = true;
     // This pass only changes when the name texture changes.
     renderer.autoClear = true;

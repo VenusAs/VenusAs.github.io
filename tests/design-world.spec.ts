@@ -97,7 +97,7 @@ test('WebGL disabled shows just the matching poster without dead controls',async
     const src=await page.locator('.poster').evaluate(async (img:HTMLImageElement)=>{await img.decode();return img.currentSrc});
     expect(src.endsWith(poster)).toBeTruthy();
     await page.locator('.cover-enter').click();
-    await page.locator('.cta').click();
+    await page.locator('.rail [data-tab=work]').click();
     await expect(page.locator('#work-title')).toBeInViewport();
   }
 });
