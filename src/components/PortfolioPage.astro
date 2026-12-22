@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Brand from './Brand.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 import Arrow from './Arrow.astro';
 import DesignWorldHero from './DesignWorldHero.astro';
@@ -18,6 +19,7 @@ import { desk, panelIds } from '../data/showcase';
 import { articles, featured, localize } from '../data/writing';
 import '../styles/workspace.css';
 import '../styles/collections.css';
+import '../styles/products.css';
 import '../styles/cover.css';
 import '../styles/overview.css';
 
@@ -46,6 +48,7 @@ const languageUrl = base + (locale === 'zh' ? 'en/' : '');
       <Brand href="#cover" home={content.home} />
       <div class="mast-tools">
         <button type="button" class="find-small" data-find aria-label={copy.search} aria-haspopup="dialog" hidden><Icon name="search" size={19} /></button>
+        <ThemeToggle locale={locale} />
         <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
           <Icon name="github" size={19} /><span>GitHub</span><Arrow />
         </a>
@@ -78,7 +81,7 @@ const languageUrl = base + (locale === 'zh' ? 'en/' : '');
       <Overview locale={locale} projects={projects} labCount={labs.length} />
       <Showcase locale={locale} panel="work" items={projects}>
         <a slot="link" href={github + '?tab=repositories'} target="_blank" rel="noreferrer">{copy.allProjects}<Arrow /></a>
-        {projects.map((project, index) => <ProjectEntry locale={locale} project={project} index={index} />)}
+        {projects.map(project => <ProjectEntry locale={locale} project={project} />)}
       </Showcase>
       <Showcase locale={locale} panel="lab" items={labs.map(({id, title}) => ({id, title}))}>
         <span slot="link" class="lab-intro">{copy.labCaption}</span>

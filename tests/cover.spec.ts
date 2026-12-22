@@ -17,7 +17,8 @@ test('the root always opens on the cover, and Enter opens a distinct overview', 
   await expect(cover).toBeHidden();
   await expect(page.locator('.rail a:visible')).toHaveCount(5);
   await expect(page.locator('#about .decision-case:visible')).toHaveCount(3);
-  await expect(page.locator('.decision-case .output .mono')).toHaveText(['Seed Studio','Biu-Work','映物 Studio']);
+  await expect(page.locator('.decision-case .input .mono')).toHaveText(['INPUT 01','INPUT 02','INPUT 03']);
+  await expect(page.locator('.decision-case .output .mono')).toHaveText(['OUTPUT 01','OUTPUT 02','OUTPUT 03']);
   await expect(page.locator('.decision-core')).toContainText('产品定义与决策');
   await expect(page.locator('.decision-node:visible')).toHaveCount(6);
   expect(await page.locator('#about').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
@@ -82,16 +83,20 @@ test.describe('touch cover', () => {
   });
 });
 
-test('decision pairs explain and open the corresponding product using mouse and keyboard', async ({page}) => {
+test('PM inputs and deliverables show outcomes and open the relevant examples by pointer or keyboard', async ({page}) => {
   await page.goto('/#about');
   const notes = page.locator('.case-note:visible');
   await expect(notes).toHaveCount(1);
-  await expect(notes).toContainText('差旅预算');
+  await expect(notes).toContainText('产品决策的成效');
+  await expect(notes).toContainText('少做重复工作');
   await page.locator('.seed .input').hover();
   await expect(notes).toContainText('对照原文改判');
+  await page.locator('.biu .input').hover();
+  await expect(notes).toContainText('差旅预算');
   await page.locator('.yingwu .output').hover();
   await expect(notes).toContainText('拍摄方案');
   await page.mouse.move(0, 0);
+  await expect(notes).toHaveClass(/overview-effect/);
   await page.locator('.writing-shortcut').focus();
   for (const id of ['seed', 'biu', 'yingwu']) {
     await page.keyboard.press('Tab');

@@ -41,9 +41,11 @@ for (const prefix of ['/', '/en/']) {
     await expect(page.locator('#about .product-cta')).toHaveAttribute('href', '#work');
     await expect(page.locator('.portfolio-counts a')).toHaveText(zh
       ? ['3 款产品', '3 个项目', '11 篇笔记'] : ['3 products', '3 projects', '11 notes']);
-    await expect(page.locator('#about .decision-case .output .mono')).toHaveText([
-      'Seed Studio', 'Biu-Work', zh ? '映物 Studio' : 'Yingwu Studio',
-    ]);
+    await expect(page.locator('#about .input strong')).toHaveText(zh
+      ? ['用户需求', '业务目标', '技术边界'] : ['User needs', 'Business goals', 'AI limits']);
+    await expect(page.locator('#about .output strong')).toHaveText(zh
+      ? ['问题定义', '需求优先级', '验收标准'] : ['Problem brief', 'Priorities', 'Test criteria']);
+    await expect(page.locator('#about .overview-effect')).toContainText(zh ? '如何验收' : 'how to test it');
     await expect(page.locator('.rail [data-tab=work]')).toHaveAccessibleName(zh ? '产品' : 'Products');
     await expect(page.locator('.rail [data-tab=lab]')).toHaveAccessibleName(zh ? '项目' : 'Projects');
     const notes = zh ? '笔记' : 'Notes';
@@ -95,11 +97,20 @@ for (const prefix of ['/', '/en/']) {
     await expect(page.locator('#lab-title')).toHaveText(zh ? '精选项目' : 'Selected projects');
     const cards = page.locator('#work .project');
     await expect(cards.locator('h3')).toHaveText(['Seed Studio', 'Biu-Work', zh ? '映物 Studio' : 'Yingwu Studio']);
+    await expect(cards.locator('.product-problem')).toContainText(zh
+      ? ['好样本', '差旅申请', '少返工']
+      : ['valid answer', 'travel request', 'reshoots']);
+    await expect(cards.locator('.product-thinking p')).toContainText(zh
+      ? ['业务规则', '单独授权', '确认环节']
+      : ['policy', 'separated drafting', 'review ahead']);
+    await expect(cards.locator('.product-preview figcaption')).toContainText(zh
+      ? ['缺口', '拒绝授权', '其余七张']
+      : ['gaps', 'declines', 'other seven']);
     await expect(cards.locator('.project-description')).toContainText(zh
       ? ['未发货的商品暂无运单号', '4,650 元', '可颂']
       : ['tracking number', '¥4,650', 'croissant']);
-    await expect(page.locator('#biu figcaption').nth(2)).toContainText(/3,000.*1,200.*450.*4,650/);
-    await expect(page.locator('#biu figcaption').last()).toContainText(zh ? '拒绝' : 'declined');
+    await expect(page.locator('#biu .slides figcaption').nth(2)).toContainText(/3,000.*1,200.*450.*4,650/);
+    await expect(page.locator('#biu .slides figcaption').last()).toContainText(zh ? '拒绝' : 'declined');
     const sources = page.locator('#lab .experiment .exhibit-actions a:last-child');
     for (const [i, path] of evidence.entries()) {
       await expect(sources.nth(i)).toHaveAttribute('href', github + '/' + path);

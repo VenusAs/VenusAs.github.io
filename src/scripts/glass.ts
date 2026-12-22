@@ -125,6 +125,7 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
     uniform sampler2D uTexture;
     uniform vec2 uResolution;
     uniform float uBackside;
+    uniform bool uDaylight;
     uniform float uIorR;
     uniform float uIorY;
     uniform float uIorG;
@@ -186,10 +187,17 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
       color = mix(vec3(luminance), color, uSaturation);
       float spec = specular(uLight, uShininess, uDiffuseness, n)
         + 0.6 * specular(vec3(1.0, 1.0, -1.0), uShininess * 0.6, uDiffuseness * 0.5, n);
-      color += spec * (uBackside > 0.5 ? 0.35 : 1.0);
       float fresnel = pow(1.0 + dot(eye, n), uFresnelPower);
-      color = mix(color, vec3(1.0), fresnel * (uBackside > 0.5 ? 0.25 : 0.55));
-      color += vec3(0.004, 0.005, 0.007);
+      if (uDaylight) {
+        // On a white sky the edges need absorption as well as a specular highlight.
+        color *= vec3(0.83, 0.92, 0.95);
+        color = mix(color, vec3(0.055, 0.17, 0.20), fresnel * 0.90);
+        color += spec * (uBackside > 0.5 ? 0.45 : 1.4);
+      } else {
+        color += spec * (uBackside > 0.5 ? 0.35 : 1.0);
+        color = mix(color, vec3(1.0), fresnel * (uBackside > 0.5 ? 0.25 : 0.55));
+        color += vec3(0.004, 0.005, 0.007);
+      }
       gl_FragColor = vec4(color, 1.0);
 #include <colorspace_fragment>
     }
@@ -201,6 +209,7 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
         uTexture: { value: backside ? rtBack.texture : rtFront.texture },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uBackside: { value: backside ? 1 : 0 },
+        uDaylight: { value: false },
         uIorR: { value: 1.15 },
         uIorY: { value: 1.16 },
         uIorG: { value: 1.18 },
@@ -254,12 +263,14 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
     headlineCanvas.height = buffer.y;
     const ctx = context!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#000';
+    const daylight = document.documentElement.dataset.theme === 'light';
+    backMaterial.uniforms.uDaylight.value = frontMaterial.uniforms.uDaylight.value = daylight;
+    ctx.fillStyle = daylight ? '#fff' : '#000';
     ctx.fillRect(0, 0, width, height);
     const fs = width * (narrow ? 0.241 : 0.225);
     ctx.font = `800 ${fs}px Poppins, sans-serif`;
     ctx.letterSpacing = `${fs * -0.033}px`;
-    ctx.fillStyle = '#e9e9e9';
+    ctx.fillStyle = daylight ? '#162333' : '#e9e9e9';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     // Center the ink, then anchor the same planet as the GitHub cover to the top of the s.
@@ -431,12 +442,15 @@ export async function mount(frame: HTMLElement, canvas: HTMLCanvasElement) {
   observer.observe(frame);
   const resize = new ResizeObserver(layout);
   resize.observe(frame);
+  const theme = new MutationObserver(layout);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', schedule);
   canvas.addEventListener('webglcontextlost', () => {
     visible = false;
     cancelAnimationFrame(raf);
     observer.disconnect();
     resize.disconnect();
+    theme.disconnect();
     controls.hidden = true;
     canvas.removeAttribute('tabindex');
     canvas.setAttribute('aria-hidden', 'true');

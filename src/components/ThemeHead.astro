@@ -1,0 +1,50 @@
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f4f7f8" />
+<script is:inline>
+  // Resolve the palette before first paint, including on direct article links.
+  (() => {
+    const key = 'venus-theme';
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    const chrome = document.querySelector('meta[name="theme-color"]');
+    let choice;
+    let button;
+
+    function apply() {
+      const theme = choice === 'light' || choice === 'dark' ? choice : system.matches ? 'dark' : 'light';
+      if (root.dataset.theme !== theme) root.dataset.theme = theme;
+      chrome.content = theme === 'dark' ? '#050607' : '#f4f7f8';
+      if (button) {
+        button.title = theme === 'light' ? button.dataset.dark : button.dataset.light;
+        button.setAttribute('aria-label', button.title);
+      }
+    }
+    function restore() {
+      try { choice = localStorage.getItem(key); } catch { /* Storage is optional. */ }
+      apply();
+    }
+    restore();
+    system.addEventListener('change', apply);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      button = document.querySelector('.theme-toggle');
+      if (!button) return;
+      apply();
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(key, choice); } catch { /* Still switch on this page. */ }
+        apply();
+      });
+    }, { once: true });
+  })();
+</script>
+<style is:global>
+  :root { color-scheme: light dark; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  @media print { :root[data-theme] { color-scheme: light; } }
+</style>

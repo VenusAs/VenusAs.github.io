@@ -3,7 +3,7 @@
 .overview .intro {
   display: flex; align-items: center; container-type: inline-size;
   padding: clamp(1.8rem, 4.5svh, 4rem) 3.2vw clamp(1.5rem, 4svh, 3rem) clamp(2.5rem, 4vw, 5rem);
-  background: radial-gradient(ellipse at 0 0, #142320, transparent 65%), #0c0f11;
+  background: radial-gradient(ellipse at 0 0, light-dark(#e4f6f0, #142320), transparent 65%), light-dark(#fcfefe, #0c0f11);
 }
 .intro-text { width: min(100%, 35rem); margin-inline: auto; }
 .eyeline, #system-heading { font-size: .75rem; letter-spacing: .22em; color: var(--muted); }
@@ -23,14 +23,14 @@
   margin-block: clamp(1.05rem, 2.8svh, 2.1rem);
 }
 .portfolio-counts {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0 .65em; color: #b1b9c0;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 .65em; color: light-dark(#516474, #b1b9c0);
   font-size: clamp(.76rem, 4.15cqi, 1rem); margin-top: clamp(.75rem, 1.8svh, 1.4rem);
 }
-.portfolio-counts svg, .case-note svg { color: var(--accent); }
+.portfolio-counts svg { color: var(--accent); }
 .portfolio-counts a { display: flex; align-items: center; min-height: 2rem; }
-.portfolio-counts a:hover, .writing-shortcut:hover { color: white; }
+.portfolio-counts a:hover, .writing-shortcut:hover { color: var(--ink); }
 .motto {
-  margin-top: .7rem; line-height: 1.85; color: #a4dbc8;
+  margin-top: .7rem; line-height: 1.85; color: light-dark(#306353, #a4dbc8);
   font-family: 'Kaiti SC', STKaiti, KaiTi, 'Noto Serif CJK SC', serif; font-size: clamp(.8rem, 4.55cqi, 1.25rem);
   text-wrap: pretty;
 }
@@ -41,28 +41,28 @@
 }
 .profile-actions a { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; }
 .product-cta {
-  min-height: 48px; padding: .74rem 1.4rem; border-radius: .7rem; background: var(--accent); color: #0b1711;
+  min-height: 48px; padding: .74rem 1.4rem; border-radius: .7rem; background: var(--accent); color: var(--on-accent);
   font-weight: 700; font-size: clamp(.95rem, 4.85cqi, 1.14rem);
 }
-.product-cta:hover { background: #ccffe7; }
+.product-cta:hover { background: var(--accent-hover); }
 .product-cta svg, .writing-shortcut svg { transition: transform .2s ease; }
 .product-cta:hover svg { transform: translateX(3px); }
-.writing-shortcut { min-height: 40px; color: #a4dfc7; font-size: .89rem; text-underline-offset: .28em; }
+.writing-shortcut { min-height: 40px; color: var(--accent); font-size: .89rem; text-underline-offset: .28em; }
 .writing-shortcut:hover { text-decoration: underline; }
 .writing-shortcut svg { width: 1.03em; height: 1.03em; }
 .writing-shortcut:hover svg { transform: translate(2px, -2px); }
 
-/* Three product decisions. Each input and its output form a single case link. */
+/* Each PM input and deliverable opens a working example. */
 .decision-system {
   display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); container-type: inline-size;
   border-left: 1px solid var(--line); padding: clamp(1.8rem, 4.25svh, 3.75rem) clamp(1.4rem, 2.75vw, 3rem);
-  background: radial-gradient(ellipse at 50% 52%, #161b20, transparent 67%), #0e1013;
+  background: radial-gradient(ellipse at 50% 52%, light-dark(#f0f6fa, #161b20), transparent 67%), light-dark(#ffffff, #0e1013);
 }
 #system-heading {
   display: flex; align-items: center; text-align: center; gap: 1.55em;
-  font-weight: 500; font-size: clamp(.69rem, 2cqi, .99rem); color: #b8c2d0;
+  font-weight: 500; font-size: clamp(.69rem, 2cqi, .99rem); color: light-dark(#536a80, #b8c2d0);
 }
-#system-heading::before, #system-heading::after { content: ''; height: 1px; flex: 1; background: #353b42; }
+#system-heading::before, #system-heading::after { content: ''; height: 1px; flex: 1; background: light-dark(#d4dfe7, #353b42); }
 .decision-map {
   --node-height: clamp(4.5rem, min(12.45cqi, 10.4svh), 7.6rem);
   --row-gap: clamp(.95rem, min(3.1cqi, 2.75svh), 2.2rem);
@@ -75,16 +75,16 @@
   width: var(--core-width); min-height: calc(var(--node-height) * 1.85);
   padding: .9em .35em; display: flex; flex-direction: column; gap: .82em; align-items: center; justify-content: center;
   font-size: clamp(.88rem, 2.45cqi, 1.38rem); text-align: center; line-height: 1.42;
-  border-radius: 1.36em; color: #fff1da;
-  border: 1px solid #d8a058ad; background: linear-gradient(140deg, #30281d, #1d1a18 88%);
+  border-radius: 1.36em; color: light-dark(#3e301a, #fff1da);
+  border: 1px solid light-dark(#e6b45e, #d8a058ad); background: linear-gradient(140deg, light-dark(#fffbef, #30281d), light-dark(#fff8e9, #1d1a18) 88%);
   box-shadow: 0 10px 48px #d4973c0a, inset 0 1px 0 #fff5d00a;
 }
-.decision-core svg { width: 1.92em; height: 1.92em; color: #ffc36d; }
-.decision-core .mono { font-size: max(.55rem, .57em); letter-spacing: .025em; color: #edbe82; }
+.decision-core svg { width: 1.92em; height: 1.92em; color: light-dark(#bc7307, #ffc36d); }
+.decision-core .mono { font-size: max(.55rem, .57em); letter-spacing: .025em; color: light-dark(#89530b, #edbe82); }
 .decision-core .mono span + span::before { content: '· '; }
-.decision-case, .case-note { --tone: #94b9ff; }
-.decision-system .biu { --tone: #84e1bd; }
-.decision-system .yingwu { --tone: #ffc477; }
+.decision-case, .case-note { --tone: light-dark(#295eb5, #94b9ff); }
+.decision-system .biu, .decision-system .overview-effect { --tone: light-dark(#087458, #84e1bd); }
+.decision-system .yingwu { --tone: light-dark(#965711, #ffc477); }
 .decision-case {
   display: grid; grid-template-columns: 30% 1fr var(--core-width) 1fr 30%; align-items: center;
   position: relative; pointer-events: none;
@@ -93,8 +93,8 @@
   display: flex; align-items: center; gap: clamp(.53rem, 1.55cqi, 1.15rem); position: relative;
   min-height: var(--node-height); padding: .85em 1em;
   font-size: clamp(.92rem, 2.35cqi, 1.34rem); border-radius: .85em;
-  border: 1px solid #353b42; background: linear-gradient(125deg, #191d22, #15181c);
-  box-shadow: 0 6px 18px #0002; pointer-events: auto;
+  border: 1px solid light-dark(#d4dfe7, #353b42); background: linear-gradient(125deg, light-dark(#ffffff, #191d22), light-dark(#fefefe, #15181c));
+  box-shadow: 0 6px 18px light-dark(#2535540a, #0002); pointer-events: auto;
   transition: border-color .24s, background-color .24s, transform .24s;
 }
 .node-icon {
@@ -103,7 +103,7 @@
 }
 .node-icon svg { width: 1.47em; height: 1.47em; }
 .node-text { display: flex; flex-direction: column; line-height: 1.32; gap: .38em; }
-.node-text small { font-size: max(.6rem, .64em); letter-spacing: .08em; color: #adb5bf; }
+.node-text small { font-size: max(.6rem, .64em); letter-spacing: .08em; color: light-dark(#57697a, #adb5bf); }
 .node-text strong { font-weight: 700; }
 .decision-case:lang(en) .node-text { font-size: .87em; letter-spacing: -.022em; }
 .decision-case:lang(en) strong { font-weight: 500; }
@@ -120,11 +120,10 @@
 .case-notes { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .case-note {
   grid-area: 1 / 1; display: flex; align-items: center; gap: .78em; opacity: 0; visibility: hidden;
-  color: #b6bcc4; font-size: clamp(.84rem, 2.02cqi, 1.04rem); line-height: 1.8; text-align: center;
+  color: light-dark(#4c5d71, #b6bcc4); font-size: clamp(.84rem, 2.02cqi, 1.04rem); line-height: 1.8; text-align: center;
 }
-.case-note strong { color: var(--tone); font-weight: 500; display: block; }
-.case-note p { text-wrap: balance; }
-.case-note svg { color: var(--tone); }
+.case-note strong { color: var(--tone); font-weight: 500; display: flex; align-items: center; justify-content: center; gap: .5em; margin-bottom: .25em; }
+.case-note p { text-wrap: balance; max-width: 40em; }
 .decision-case:focus-visible { outline: none; }
 .decision-case:focus-visible .decision-node { outline: 2px solid var(--tone); outline-offset: 4px; }
 .decision-system:not(:has(.decision-case:is(:hover, :focus-visible))) .decision-case.biu .decision-node,
@@ -132,7 +131,7 @@
 .decision-system:not(:has(.decision-case:is(:hover, :focus-visible))) .decision-case.biu .connector,
 .decision-case:is(:hover, :focus-visible) .connector { opacity: 1; }
 .decision-case:hover .decision-node { transform: translateY(-2px); }
-.decision-system:not(:has(.decision-case:is(:hover, :focus-visible))) .case-note.biu,
+.decision-system:not(:has(.decision-case:is(:hover, :focus-visible))) .overview-effect,
 .decision-system:has(.decision-case.seed:hover, .decision-case.seed:focus-visible):not(:has(.decision-case:not(.seed):hover)) .case-note.seed,
 .decision-system:has(.decision-case.biu:hover, .decision-case.biu:focus-visible):not(:has(.decision-case:not(.biu):hover)) .case-note.biu,
 .decision-system:has(.decision-case.yingwu:hover, .decision-case.yingwu:focus-visible):not(:has(.decision-case:not(.yingwu):hover)) .case-note.yingwu { visibility: visible; opacity: 1; transition: opacity .25s; }
@@ -190,8 +189,8 @@
   .decision-core strong:lang(en) { font-size: clamp(.67rem, 3.65cqi, .91rem); letter-spacing: -.025em; }
   .decision-node { align-self: stretch; justify-content: center; }
   .node-text { text-wrap: balance; }
-  .case-note { gap: .45rem; font-size: .81rem; }
-  .case-note svg { display: none; }
+  .case-note { font-size: .81rem; }
+  .case-note svg { width: 1.1em; }
 }
 @media (max-width: 36rem) {
   .overview .intro { padding-block: 1.55rem 1.2rem; }

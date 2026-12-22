@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../data/profile';
+import Icon from './Icon.astro';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+---
+<button class="theme-toggle" type="button" hidden
+  data-light={zh ? '切换到浅色模式' : 'Switch to light mode'}
+  data-dark={zh ? '切换到深色模式' : 'Switch to dark mode'}>
+  <Icon name="sun" size={19} /><Icon name="moon" size={19} />
+</button>
+<style>
+  .theme-toggle {
+    display: grid; place-items: center; flex: none; width: 42px; height: 44px;
+    border-radius: 50%; color: inherit; position: relative;
+  }
+  .theme-toggle::before {
+    content: ''; position: absolute; width: 34px; height: 34px; border-radius: 50%;
+    background: currentColor; opacity: 0; transition: opacity .2s;
+  }
+  .theme-toggle:hover::before { opacity: .08; }
+  .theme-toggle :global(svg) { grid-area: 1 / 1; transition: opacity .22s, transform .32s; }
+  :global([data-theme="dark"]) .theme-toggle :global(svg:last-child),
+  :global([data-theme="light"]) .theme-toggle :global(svg:first-child) { opacity: 0; transform: rotate(-60deg) scale(.4); }
+  @media (prefers-reduced-motion: reduce) { .theme-toggle :global(svg) { transition: none; } }
+</style>

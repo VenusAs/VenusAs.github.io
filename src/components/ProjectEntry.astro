@@ -2,34 +2,44 @@
 import { profile, type Locale } from '../data/profile';
 import type { Project } from '../data/projects';
 import Arrow from './Arrow.astro';
+import Icon from './Icon.astro';
 import ZoomImage from './ZoomImage.astro';
-interface Props { locale: Locale; project: Project; index: number }
+interface Props { locale: Locale; project: Project }
 
-const { locale, project, index } = Astro.props;
+const { locale, project } = Astro.props;
 const work = profile[locale].work;
 const base = import.meta.env.BASE_URL;
 const demo = project.demoUrl.startsWith('https:') ? project.demoUrl : base + project.demoUrl;
 const dialogId = 'demo-' + project.id;
-const number = String(index + 1).padStart(2, '0');
+const zh = locale === 'zh';
 ---
-<article class={`exhibit project ${project.id}`} data-card data-title={project.title} id={project.id} aria-labelledby={project.id + '-title'}>
-  <a class="project-visual" href={demo} aria-label={project.title + ' · ' + project.action} tabindex="-1" aria-hidden="true">
-    <img src={base + project.image} alt={project.alt} width={project.width} height={project.height} loading="lazy" decoding="async" />
-    <span class="open-visual"><Arrow /></span>
-  </a>
-  <div class="project-copy exhibit-copy">
-    <p class="project-meta"><span class="mono">{number}</span><span class="dash"></span>{project.category}</p>
-    <h3 id={project.id + '-title'}>{project.title}</h3>
-    <p class="project-summary">{project.summary}</p>
+<article class={`project ${project.id}`} data-card data-title={project.title} id={project.id} aria-labelledby={project.id + '-title'}>
+  <div class="project-copy">
+    <header class="product-identity">
+      <Icon name={project.id} size={22} />
+      <h3 id={project.id + '-title'}>{project.title}</h3>
+      <span>{project.category}</span>
+    </header>
+    <h4 class="product-problem">{zh
+      ? project.problem.split(/(?<=，)/).map(phrase => <span>{phrase}</span>)
+      : project.problem}</h4>
     <p class="project-description">{project.description}</p>
-    <ul class="project-topics" aria-label={locale === 'zh' ? '使用技术' : 'Built with'}>
-      {project.topics.map(topic => <li>{topic}</li>)}
-    </ul>
-    <div class="project-links exhibit-actions">
-      <a class="action-text demo-link" href={demo} aria-label={project.title + ' · ' + project.action}>{project.action}<Arrow /></a>
-      <a class="action-text muted" href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={project.title + ' · ' + work.source}>{work.source}<Arrow /></a>
-    </div>
   </div>
+  <div class="product-thinking">
+    <h4><Icon name="idea" size={19} />{zh ? '我的产品思考' : 'My design decision'}</h4>
+    <p>{project.decision}</p>
+  </div>
+  <div class="project-links">
+    <a class="action-text demo-link" href={demo} aria-label={project.title + ' · ' + project.action}>{project.action}<Icon name="next" size={19} /></a>
+    <a class="action-text muted" href={project.sourceUrl} target="_blank" rel="noreferrer" aria-label={project.title + ' · ' + work.source}>{work.source}<Arrow /></a>
+  </div>
+  <figure class="product-preview">
+    <a class="project-visual" href={demo} tabindex="-1" aria-label={project.title + ' · ' + project.action}>
+      <img src={base + project.image} alt={project.alt} width={project.width} height={project.height} loading="lazy" decoding="async" />
+      <span class="open-visual"><Arrow /></span>
+    </a>
+    <figcaption><Icon name="verified" size={18} />{project.outcome}</figcaption>
+  </figure>
   {project.steps && (
     <dialog id={dialogId} aria-labelledby={dialogId + '-title'} class="walkthrough">
       <div class="dialog-top">

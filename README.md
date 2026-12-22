@@ -8,17 +8,19 @@
 
 打开主页会先看到独立封面，左上角和 Venus 字标旁是与 GitHub 主页相同的金星。可以拖动 Venus 玻璃立方体，也可以直接点击「进入主页」或按回车，打开[关于页](https://venusas.github.io/#about)。窗口和产品决策图会依次展开，开启系统的「减少动态效果」后会直接显示内容。点击左上角 VenusAs 回到封面。
 
+全站初次访问时跟随系统的浅色或深色设置。点击页头的太阳或月亮按钮切换外观，偏好保存在当前浏览器中，切换语言、打开笔记或进入工作台时沿用。
+
 栏目和案例的直达链接会跳过封面。桌面版使用左侧导航，手机将五个入口横排在顶部。切换栏目时网址会同步更新，复制链接、刷新、后退和切换语言都能回到相应的内容。
 
 | 栏目 | 内容 |
 | --- | --- |
-| [关于](https://venusas.github.io/#about) | 个人介绍和产品决策图。悬停或用 Tab 选中一行可查看决策依据，点击问题或方案打开案例 |
-| [产品](https://venusas.github.io/#work) | [Seed Studio](https://venusas.github.io/#seed)、[Biu-Work](https://venusas.github.io/#biu) 和 [映物 Studio](https://venusas.github.io/#yingwu) 的产品截图、交互演示及源码 |
+| [关于](https://venusas.github.io/#about) | 个人介绍和产品决策图。从用户需求、业务目标和技术边界出发，展示问题定义、需求优先级和验收标准。悬停或用 Tab 选中一行查看效果，点击进入对应产品 |
+| [产品](https://venusas.github.io/#work) | [Seed Studio](https://venusas.github.io/#seed)、[Biu-Work](https://venusas.github.io/#biu) 和 [映物 Studio](https://venusas.github.io/#yingwu) 分别呈现用户遇到的问题、我的产品思考与实际效果，附交互演示及源码 |
 | [项目](https://venusas.github.io/#lab) | 来自[企业知识库](https://venusas.github.io/#knowledge)、[拾级客服](https://venusas.github.io/#support)和 [FactoryGuard](https://venusas.github.io/#guard) 的三道选择题。选择后可以看到项目采用的判断和依据 |
 | [笔记](https://venusas.github.io/#writing) | 四篇精选文章、[全部文章](https://venusas.github.io/writing/)和[英文导读](https://venusas.github.io/en/writing/)，正文保留中文，目录页提供 [RSS 订阅](https://venusas.github.io/rss.xml) |
 | [联系](https://venusas.github.io/#contact) | 邮箱、电话、GitHub 和微信公众号「拾级日记」 |
 
-产品、项目和笔记都可以切换到列表视图。卡片视图支持点击相邻卡片、方向键、触摸滑动和底部分页。按 `Ctrl K`、`⌘ K` 或 `/` 打开站内搜索，用上下方向键选择、回车打开。点窗口右上角可以放大展示区，按 `Esc` 返回。搜索和项目答题都在本地完成。
+按名称切换产品案例，或打开列表对照阅读。项目和笔记还可以点击相邻卡片或底部分页切换。三个栏目都支持方向键、触摸滑动和列表视图。按 `Ctrl K`、`⌘ K` 或 `/` 打开站内搜索，用上下方向键选择、回车打开。点窗口右上角可以放大展示区，按 `Esc` 返回。搜索和项目答题都在本地完成。
 
 [Seed Studio 的物流客服工作台](https://venusas.github.io/projects/seed-studio/#demo)可以逐条审阅样本、改判、按场景补齐和导出 CSV。Biu-Work 和映物 Studio 使用公开录屏制作分步演示，可放大截图、用方向键翻页。关闭 JavaScript 时会顺序展示各栏目，并保留产品演示链接和项目解说。
 
@@ -40,7 +42,7 @@ npm test
 npm run preview
 ```
 
-Playwright 测试使用 Chromium。尚未安装时运行 `npx playwright install chromium`，也可设置 `CHROME_BIN` 指向本机 Chromium。测试覆盖栏目与卡片直达、浏览历史、语言切换、键盘搜索、触屏滑动、项目答题、3D 与静态封面、分步演示、Seed Studio 操作和 CSV、文章与配图、RSS 和窄屏布局。真实模型测试需要能访问 CloudFront。
+Playwright 测试使用 Chromium。尚未安装时运行 `npx playwright install chromium`，也可设置 `CHROME_BIN` 指向本机 Chromium。测试覆盖系统主题、手动切换与偏好保留、栏目与案例直达、浏览历史、语言切换、键盘搜索、触屏滑动、项目答题、3D 与静态封面、分步演示、Seed Studio 操作和 CSV、文章与配图、RSS 和窄屏布局。真实模型测试需要能访问 CloudFront。
 
 ## 更新内容
 
@@ -57,7 +59,8 @@ Playwright 测试使用 Chromium。尚未安装时运行 `npx playwright install
 | `src/data/writing.ts` | 英文导读与标签 |
 | `src/components/PortfolioPage.astro`、`src/components/Showcase.astro` | 展示窗、导航和三组内容卡片 |
 | `src/scripts/workspace.ts`、`src/scripts/find.ts` | 链接、触屏、键盘操作和本地搜索 |
-| `src/styles/workspace.css`、`src/styles/collections.css` | 展示窗、卡片、列表及窄屏适配 |
+| `src/styles/workspace.css`、`src/styles/collections.css`、`src/styles/products.css` | 展示窗、卡片、产品案例及窄屏适配 |
+| `src/components/ThemeHead.astro`、`src/components/ThemeToggle.astro` | 首屏主题、偏好同步和切换按钮。各模块使用 CSS `light-dark()` 指定两种配色 |
 | `src/components/DesignWorldHero.astro`、`src/styles/cover.css`、`src/scripts/glass.ts` | 独立封面、加载策略和 Three.js 渲染 |
 | `src/components/Overview.astro`、`src/styles/overview.css` | 关于页、产品决策图和案例入口 |
 

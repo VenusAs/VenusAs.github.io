@@ -25,7 +25,7 @@ function setupCollection(section: HTMLElement) {
   const cards = Array.from(deck.querySelectorAll<HTMLElement>('[data-card]'));
   const dots = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-go]'));
   const modes = section.querySelectorAll<HTMLButtonElement>('[data-mode]');
-  const counter = deck.querySelector<HTMLElement>('[data-current]')!;
+  const counter = deck.querySelector<HTMLElement>('[data-current]');
   const status = deck.querySelector<HTMLElement>('[data-announcement]')!;
   const controls = deck.querySelector<HTMLElement>('.deck-controls')!;
   const size = cards.length;
@@ -45,7 +45,7 @@ function setupCollection(section: HTMLElement) {
       else card.removeAttribute('aria-hidden');
       dots[i].setAttribute('aria-pressed', String(i === index));
     });
-    counter.textContent = String(index + 1).padStart(2, '0');
+    if (counter) counter.textContent = String(index + 1).padStart(2, '0');
     status.textContent = (index + 1) + ' / ' + size + ' · ' + cards[index].dataset.title;
     const tone = getComputedStyle(cards[index]).getPropertyValue('--tone').trim();
     section.style.setProperty('--highlight', tone || 'var(--accent)');

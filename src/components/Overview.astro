@@ -10,22 +10,25 @@ const { locale, projects, labCount } = Astro.props;
 const zh = locale === 'zh';
 const decisions = {
   seed: {
-    input: zh ? '模型误判' : 'AI errors', output: zh ? '人工复核' : 'Human review',
-    from: 'scanText', to: 'review',
-    example: zh ? 'AI 把已答的问题判成漏答，审核人可以对照原文改判。'
-      : 'Reviewers can check the source and correct a false flag from the AI.',
+    input: zh ? '用户需求' : 'User needs', output: zh ? '问题定义' : 'Problem brief',
+    from: 'userScan', to: 'search',
+    effect: zh ? '找准用户卡住的那一步' : 'Identify where people get stuck',
+    example: zh ? '审核人能对照原文改判，避免一条合格样本因 AI 误判而被丢弃。'
+      : 'Reviewers can check the source and save a valid example the AI would have discarded.',
   },
   biu: {
-    input: zh ? '误提交风险' : 'Budget risk', output: zh ? '提交前授权' : 'Approval',
-    from: 'userScan', to: 'shield',
-    example: zh ? 'Agent 核算差旅预算，申请人核对费用后再授权提交。'
-      : 'The agent drafts a travel budget. You review each cost and decide whether to submit.',
+    input: zh ? '业务目标' : 'Business goals', output: zh ? '需求优先级' : 'Priorities',
+    from: 'chart', to: 'priorities',
+    effect: zh ? '优先解决最费时的环节' : 'Start with the most time-consuming task',
+    example: zh ? 'AI 查制度、算差旅预算，申请人只需核对明细，再决定是否提交。'
+      : 'AI looks up travel policy and calculates expenses. The applicant checks the costs and decides whether to submit.',
   },
   yingwu: {
-    input: zh ? '返工成本' : 'Rework', output: zh ? '方案预览' : 'Shot plan',
-    from: 'chart', to: 'frames',
-    example: zh ? '先逐张确认拍摄方案，再生成整组商品照，避免反复出图。'
-      : 'Plan and adjust each shot before generating the full set of product photos.',
+    input: zh ? '技术边界' : 'AI limits', output: zh ? '验收标准' : 'Test criteria',
+    from: 'code', to: 'review',
+    effect: zh ? '用真实任务检验交付效果' : 'Test the design on a real task',
+    example: zh ? '改一张图的布景时，其他拍摄方案保持不变。确认后才开始出图。'
+      : 'Editing one scene leaves the other shots intact. Generation only starts once the plan is approved.',
   },
 } as const;
 ---
@@ -67,7 +70,8 @@ const decisions = {
       {projects.map(({ id, title }, i) => {
         const item = decisions[id];
         return (
-          <a class={'decision-case ' + id} href={'#' + id} aria-describedby={'example-' + id}>
+          <a class={'decision-case ' + id} href={'#' + id} aria-describedby={'example-' + id}
+            aria-label={zh ? `${item.input}到${item.output}，查看 ${title} 案例` : `${item.input} to ${item.output}. Explore ${title}`}>
             <span class="decision-node input">
               <span class="node-icon"><Icon name={item.from} size={24} /></span>
               <span class="node-text">
@@ -80,7 +84,7 @@ const decisions = {
             <span class="decision-node output">
               <span class="node-icon"><Icon name={item.to} size={24} /></span>
               <span class="node-text">
-                <small class="mono">{title}</small>
+                <small class="mono" lang="en">OUTPUT 0{i + 1}</small>
                 <strong>{item.output}</strong>
               </span>
               <Arrow className="case-arrow" />
@@ -90,10 +94,16 @@ const decisions = {
       })}
     </div>
     <div class="case-notes">
-      {projects.map(({id, title}) => (
+      <div class="case-note overview-effect">
+        <p>
+          <strong><Icon name="verified" size={17} />{zh ? '产品决策的成效' : 'What changes for teams and users'}</strong>
+          <span>{zh ? '团队明确先做什么、如何验收。用户少做重复工作，也能及时纠正 AI 的错误。'
+            : 'Teams know what to build first and how to test it. Users spend less time on routine work and can correct AI mistakes.'}</span>
+        </p>
+      </div>
+      {projects.map(({id}) => (
         <div class={'case-note ' + id} id={'example-' + id}>
-          <Icon name="verified" size={17} />
-          <p><strong>{title}</strong><span>{decisions[id].example}</span></p>
+          <p><strong><Icon name="verified" size={17} />{decisions[id].effect}</strong><span>{decisions[id].example}</span></p>
         </div>
       ))}
     </div>

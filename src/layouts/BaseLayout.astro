@@ -5,6 +5,8 @@ import '@fontsource/poppins/latin-700.css';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Brand from '../components/Brand.astro';
+import ThemeHead from '../components/ThemeHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { desk } from '../data/showcase';
 import { github, isDemo, profile, type Locale } from '../data/profile';
 
@@ -38,7 +40,7 @@ const nav = Object.entries(desk[locale].tabs);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#000000" />
+    <ThemeHead />
     <meta name="author" content={content.name} />
     <meta name="generator" content={Astro.generator} />
     {isDemo && <meta name="robots" content="noindex, nofollow" />}
@@ -76,6 +78,7 @@ const nav = Object.entries(desk[locale].tabs);
           </ul>
         </nav>
         <div class="nav-tools">
+          <ThemeToggle locale={locale} />
           <a class="github-link" href={github} target="_blank" rel="noreferrer" aria-label="GitHub · VenusAs">
             <Icon name="github" size={21} />
           </a>

@@ -8,6 +8,9 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const { hero: copy } = profile[locale];
 const zh = locale === 'zh';
+const mobile = '(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)';
+const daylight = '(prefers-color-scheme: light)';
+const images = import.meta.env.BASE_URL + 'images/';
 ---
 <div class="cover" id="cover">
   <div class="cover-sky" aria-hidden="true"></div>
@@ -18,10 +21,32 @@ const zh = locale === 'zh';
     </p>
     <div class="cover-art">
       <div class="scene-frame" id="scene-frame">
-        <picture>
-          <source media="(orientation: portrait), (max-width: 52rem) and (min-height: 42rem)" width="1184" height="800" srcset={import.meta.env.BASE_URL + 'images/venus-mobile-still.webp'} />
-          <img class="poster" fetchpriority="high" width="1792" height="800" src={import.meta.env.BASE_URL + 'images/venus-still.webp'} alt={zh ? 'Venus 字标、金星与玻璃立方体' : 'Venus wordmark with the planet and a glass cube'} />
+        <picture style={`--planet: url("${images}venus-avatar.png")`}>
+          <source data-day={mobile} media={mobile.split(', ').map(rule => daylight + ' and ' + rule).join(', ')} width="1184" height="800" srcset={images + 'venus-mobile-day-still.webp'} />
+          <source data-day="all" media={daylight} width="1792" height="800" srcset={images + 'venus-day-still.webp'} />
+          <source media={mobile} width="1184" height="800" srcset={images + 'venus-mobile-still.webp'} />
+          <img class="poster" fetchpriority="high" width="1792" height="800" src={images + 'venus-still.webp'} alt={zh ? 'Venus 字标、金星与玻璃立方体' : 'Venus wordmark with the planet and a glass cube'} />
         </picture>
+        <script is:inline>
+          // A saved choice may differ from the OS that selected the initial picture.
+          (() => {
+            const picture = document.currentScript.previousElementSibling;
+            const poster = picture.querySelector('img');
+            const sources = picture.querySelectorAll('[data-day]');
+            const root = document.documentElement;
+            // A picture keeps painting its previous image until the new one has loaded.
+            const rememberMatte = () => {
+              if (poster.currentSrc) poster.dataset.matte = poster.currentSrc.endsWith('-day-still.webp') ? 'light' : 'dark';
+            };
+            poster.addEventListener('load', rememberMatte);
+            if (poster.complete) rememberMatte();
+            const sync = () => sources.forEach(source => {
+              source.media = root.dataset.theme === 'light' ? source.dataset.day : 'not all';
+            });
+            sync();
+            new MutationObserver(sync).observe(root, { attributeFilter: ['data-theme'] });
+          })();
+        </script>
         <canvas id="scene" aria-label={copy.canvas} aria-hidden="true" role="img"></canvas>
       </div>
     </div>

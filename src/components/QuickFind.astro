@@ -11,7 +11,7 @@ const { locale, projects, labs } = Astro.props;
 const copy = desk[locale];
 const entries = [
   ...panelIds.map(key => ({ icon: key, label: copy.titles[key], href: '#' + key, keywords: [key, desk.en.tabs[key], desk.zh.tabs[key]].join(' ') })),
-  ...projects.map(item => ({ icon: 'work' as const, label: item.title, href: '#' + item.id, keywords: [item.id, item.category, item.summary, ...item.topics].join(' ') })),
+  ...projects.map(item => ({ icon: 'work' as const, label: item.title, href: '#' + item.id, keywords: [item.id, item.category, item.problem, item.description, item.decision, ...item.topics].join(' ') })),
   ...labs.map(item => ({ icon: 'lab' as const, label: item.title, href: '#' + item.id, keywords: [item.id, item.question, item.category, item.source, ...item.topics].join(' ') })),
   ...articles.map(post => ({ icon: 'writing' as const, label: localize(post,locale).title, href: import.meta.env.BASE_URL + 'writing/' + post.slug + '/', keywords: [post.tag, post.title, post.english, post.slug, post.group].join(' ') })),
 ];

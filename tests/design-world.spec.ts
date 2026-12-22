@@ -89,7 +89,11 @@ test('blocked model requests use the rounded box and keep rotation controls',asy
 
 test('WebGL disabled shows just the matching poster without dead controls',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'WebGL2RenderingContext',{value:undefined}));
-  for(const [width,poster] of [[1440,'venus-still.webp'],[390,'venus-mobile-still.webp']] as const) {
+  for(const [width,colorScheme,poster] of [
+    [1440, 'light', 'venus-day-still.webp'], [390, 'light', 'venus-mobile-day-still.webp'],
+    [1440, 'dark', 'venus-still.webp'], [390, 'dark', 'venus-mobile-still.webp'],
+  ] as const) {
+    await page.emulateMedia({ colorScheme });
     await page.setViewportSize({width,height:850});
     await page.goto('/');
     await expect(page.locator('#scene-frame')).toHaveAttribute('data-source','poster');

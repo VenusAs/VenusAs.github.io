@@ -4,8 +4,10 @@ export interface Project {
   id: 'seed' | 'biu' | 'yingwu';
   title: string;
   category: string;
-  summary: string;
+  problem: string;
   description: string;
+  decision: string;
+  outcome: string;
   topics: string[];
   image: string;
   alt: string;
@@ -24,11 +26,19 @@ export function getProjects(locale: Locale): Project[] {
     {
       id: 'seed',
       title: 'Seed Studio',
-      category: t('训练数据', 'Training data'),
-      summary: t('从一条客服问答生成训练样本。', 'Turn one support exchange into training examples.'),
+      category: t('训练数据工作台', 'Training data workbench'),
+      problem: t('AI 误判时，怎样保住好样本？', 'What if AI rejects a valid answer?'),
       description: t(
-        '买了三件商品，为什么只有两个运单号？训练样本里明明写了「未发货的商品暂无运单号」，AI 却判为漏答。你可以对照原文改判，再按场景补齐样本。',
-        'The AI flagged a training example for missing a detail. The reply already explained why unshipped items have no tracking number. Check the text and override the verdict.',
+        '客服已经写明「未发货的商品暂无运单号」，AI 却判定漏答。自动剔除这条问答，训练集就会少一个正确示例。',
+        'AI flags a reply that explains the missing tracking number. An automatic filter would discard a valid example.',
+      ),
+      decision: t(
+        '我让 AI 初筛，审核人做最终判断。原文、判定理由和业务规则放在同一屏，复核时就不用来回找依据。',
+        'I let AI flag answers and leave the final call to reviewers. Showing the reply, policy and verdict together makes mistakes easier to spot.',
+      ),
+      outcome: t(
+        '审核人可以保留好样本，只补齐仍有缺口的场景。',
+        'Reviewers can keep valid examples and fill only the gaps that remain.',
       ),
       topics: ['FastAPI', 'SQLite', 'Dify'],
       image: 'images/seed-workspace.png',
@@ -42,14 +52,22 @@ export function getProjects(locale: Locale): Project[] {
       id: 'biu',
       title: 'Biu-Work',
       category: t('差旅助手', 'Travel assistant'),
-      summary: t('说出行程，让 Agent 起草差旅申请。', 'Turn a trip plan into a travel request.'),
+      problem: t('差旅申请，AI 能代办到哪一步？', 'Who should submit the travel request?'),
       description: t(
-        '北京到深圳，三天两晚为什么要 4,650 元？Agent 查制度、列预算。提交前，你可以逐笔修改机票、住宿和市内交通费。',
-        'Why ¥4,650 for a three-day trip from Beijing to Shenzhen? The agent checks company policy and drafts a budget. Edit each expense before you submit.',
+        '北京到深圳，三天两晚为什么要 4,650 元？只看到总额，申请人很难发现哪笔费用算错了。',
+        'Why ¥4,650 for a three-day trip from Beijing to Shenzhen? A total alone makes it hard to spot mistakes.',
+      ),
+      decision: t(
+        '查制度、算预算可以交给 AI，提交却会写入办公系统。我把起草和提交分开，费用逐笔可改，每次提交都要单独授权。',
+        'I separated drafting from submission. AI checks policy and lists costs. Travelers can edit each one before they authorize filing.',
+      ),
+      outcome: t(
+        '申请人拒绝授权时，Agent 就停下，不写入办公系统。',
+        'If the traveler declines, the agent stops before filing anything.',
       ),
       topics: ['Node.js', 'WeKnora', 'Promptfoo'],
-      image: 'images/projects/biu-1.webp',
-      alt: t('Biu-Work 的申请、差旅和审批工作台', 'Biu-Work dashboard for trips, expenses and approvals'),
+      image: 'images/projects/biu-4.webp',
+      alt: t('Biu-Work 显示 4,650 元的差旅明细和「拒绝」「允许一次」两个选项', 'Biu-Work shows the ¥4,650 expense breakdown with options to decline or approve once'),
       width: 1190, height: 760,
       action: t('查看差旅演示', 'View trip'),
       demoUrl: github + '/Biu-Work#demo',
@@ -66,10 +84,18 @@ export function getProjects(locale: Locale): Project[] {
       id: 'yingwu',
       title: t('映物 Studio', 'Yingwu Studio'),
       category: t('商品摄影', 'Product photography'),
-      summary: t('用一张商品照规划整组拍摄。', 'Plan a whole shoot from one product photo.'),
+      problem: t('一组商品照，怎样少返工？', 'How can a seller avoid reshoots?'),
       description: t(
-        '上传一张商品照，先看每一张的布景、构图和光线。想给窗边的马克杯配一只可颂？只改这一张的场景描述，确认方案后再生成整组照片。',
-        'Upload a product photo and review the plan for each shot. Want a croissant next to the mug by the window? Adjust just that scene before generating the set.',
+        '商家想在窗边的马克杯旁放一只可颂。等整组照片生成后才发现布景不对，改一个细节也得重新出图。',
+        'A seller wants a croissant beside the mug. Spotting the missing detail after generation means redoing the shot.',
+      ),
+      decision: t(
+        '改一句描述比重做一张图容易。我把确认环节放在出图前，让商家从一张原图出发，逐张调整布景、构图和光线。',
+        'I moved review ahead of generation. Sellers can adjust each scene, framing and lighting while a change still takes just a few words.',
+      ),
+      outcome: t(
+        '只改窗边这一张的布景，其余七张的方案保持不变。',
+        'The window scene changes. The other seven shot plans stay intact.',
       ),
       topics: ['React', 'Express', 'SQLite'],
       image: 'images/projects/yingwu-3.webp',

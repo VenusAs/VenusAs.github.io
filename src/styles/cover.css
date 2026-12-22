@@ -1,5 +1,17 @@
 #scene, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-.poster { object-fit: contain; }
+.poster { object-fit: contain; filter: var(--pending-filter, none); }
+/* While a new still loads, adapt the old matte but keep the original planet
+   over the mark at the same coordinates as the desktop or portrait render. */
+[data-theme="light"] .scene-frame:not(.ready) picture:has([data-matte="dark"]),
+[data-theme="dark"] .scene-frame:not(.ready) picture:has([data-matte="light"]) {
+  --pending-filter: invert(1) hue-rotate(180deg);
+  --pending-planet: '';
+}
+.scene-frame picture::after {
+  content: var(--pending-planet, none); background: var(--planet) center / cover;
+  position: absolute; translate: -50% -50%; aspect-ratio: 1; border-radius: 50%;
+  width: 8.48%; left: 87.8%; top: 33.5%;
+}
 #scene { opacity: 0; pointer-events: none; cursor: grab; touch-action: pan-y pinch-zoom; }
 #scene:focus-visible { outline-offset: -4px; }
 #scene.dragging { cursor: grabbing; }
@@ -7,18 +19,18 @@
 .scene-frame.ready .poster { visibility: hidden; }
 .controls, .arrows, .dots, .drag-tip { display: flex; align-items: center; }
 .controls { color: var(--muted); position: absolute; bottom: 0; inset-inline: 0; justify-content: space-between; }
-.drag-tip { gap: .56rem; color: #a5adb7; font-size: .78rem; }
-.controls button { display: grid; place-items: center; color: #c3c5c9; height: 44px; }
+.drag-tip { gap: .56rem; font-size: .78rem; }
+.controls button { display: grid; place-items: center; color: var(--body-text); height: 44px; }
 .arrows { margin-right: -.5rem; }
 .arrow { width: 44px; }
-.arrow svg { width: 29px; height: 29px; border-radius: 50%; border: 1px solid #ffffff3d; padding: 6px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.arrow:hover svg, .arrow:focus-visible svg { background: #fff; color: black; }
+.arrow svg { width: 29px; height: 29px; border-radius: 50%; border: 1px solid light-dark(#14233255, #ffffff3d); padding: 6px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.arrow:hover svg, .arrow:focus-visible svg { background: var(--ink); color: var(--base); }
 #motion { order: 2; margin-left: .4rem; }
 #motion:not(.paused) .play, #motion.paused .pause { display: none; }
 .dot { width: 28px; }
-.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #555a61; }
+.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: light-dark(#8997a4, #555a61); }
 .dot.active::before { background: var(--accent); transform: scale(1.26); }
-.dot:hover::before { background: white; }
+.dot:hover::before { background: var(--ink); }
 
 /* The cover has a single destination. The five-section window lives behind #about. */
 .workspace[data-cover] {
@@ -54,31 +66,41 @@
   background: url('../assets/dawn.svg') center / cover;
   mask-image: radial-gradient(ellipse at center, transparent 11%, #000 64%, #0009 90%);
 }
+[data-theme="light"] .cover-sky {
+  background: radial-gradient(ellipse at 50% 42%, white 2%, #f5fcfc87 56%, transparent 84%),
+    linear-gradient(#e3eef6 0%, #f0f9fa 60%, #fff2df 92%, #f4f7fa);
+}
+[data-theme="light"] .cover-sky::before { filter: brightness(.39) saturate(1.5); opacity: .65; }
+[data-theme="light"] .cover-sky::after {
+  background: linear-gradient(#fffdf7, #f1f8fa 10%); border-color: #d7b58085;
+  box-shadow: 0 -4px 42px #ffbf7852, 0 -1px 10px white;
+}
 .cover-center { min-width: 0; position: relative; display: flex; align-items: center; flex-direction: column; }
 .cover-identity {
   display: flex; align-items: center; justify-content: center; gap: .72rem;
-  font-size: clamp(.88rem, 1vw, 1.1rem); color: #c7cbd2; font-weight: 400;
+  font-size: clamp(.88rem, 1vw, 1.1rem); color: var(--body-text); font-weight: 400;
 }
 .cover-identity span:first-child { color: var(--ink); letter-spacing: .1em; font-weight: 500; }
-.cover-identity i { height: 1px; width: 2rem; background: #abeecfcc; margin-inline: .35rem; }
-.role-divider { color: #7e928d; font-weight: 400; }
+.cover-identity i { height: 1px; width: 2rem; background: var(--accent); opacity: .8; margin-inline: .35rem; }
+.role-divider { color: light-dark(#4e736a, #7e928d); font-weight: 400; }
 /* Leave room for the identity, short text, action and controls on shallow viewports. */
 .cover-art { width: min(94%, 122svh, 79rem); max-width: max(15rem, 194svh - 33rem); position: relative; margin: -.5svh auto; }
 .scene-frame { width: 100%; aspect-ratio: 2.24; mix-blend-mode: screen; position: relative; }
+[data-theme="light"] .scene-frame { mix-blend-mode: multiply; }
 .cover-story { position: relative; text-wrap: balance; }
 .cover-story p:first-child { font-size: clamp(1.19rem, 1.6vw, 1.75rem); line-height: 1.6; letter-spacing: .035em; }
 .cover-story em { color: var(--accent); font-style: normal; }
-.cover-story p + p { color: #afb6bf; font-size: clamp(.91rem, 1.1vw, 1.15rem); line-height: 1.85; margin-top: .45rem; letter-spacing: .035em; }
+.cover-story p + p { color: light-dark(#4b6173, #afb6bf); font-size: clamp(.91rem, 1.1vw, 1.15rem); line-height: 1.85; margin-top: .45rem; letter-spacing: .035em; }
 .cover-story:lang(en) p { letter-spacing: -.015em; }
 .cover-enter {
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   font-size: 1rem; line-height: 1.35; letter-spacing: .035em; gap: 1.6rem;
-  background: var(--accent); color: #0b1711; font-weight: 500;
+  background: var(--accent); color: var(--on-accent); font-weight: 500;
   margin-top: clamp(1.35rem, 3.6svh, 2.75rem); padding: .97rem 1.7rem; min-height: 48px;
   border-radius: .7rem; box-shadow: 0 3px 26px #6effcb0c;
 }
 .cover-enter svg { transition: transform .18s; }
-.cover-enter:hover { background: #ccffe7; }
+.cover-enter:hover { background: var(--accent-hover); }
 .cover-enter:hover svg { transform: translateX(.3rem); }
 @media (prefers-reduced-motion: no-preference) {
   /* Keep the screen blend on the animated element so black stays transparent. */
@@ -100,6 +122,7 @@
 @media (orientation: portrait), (max-width: 52rem) and (min-height: 42rem) {
   .cover-art { width: min(98vw, 85svh, 58rem); max-width: max(15rem, 125svh - 26rem); margin: 1.1svh 0 1.8svh; }
   .scene-frame { aspect-ratio: 1.48; }
+  .scene-frame picture::after { width: 10.56%; left: 90.96%; top: 37.88%; }
   .cover-sky::after { width: 280%; left: -90%; top: 90%; }
 }
 @media (max-width: 40rem) {
@@ -159,4 +182,9 @@
   .workspace:not([data-cover]) .cover { display: grid; min-height: 75svh; padding-block: 2rem; }
   .cover-art { max-width: 100%; }
   .cover-sky { position: absolute; }
+}
+@media (scripting: none) and (prefers-color-scheme: light) {
+  .scene-frame { mix-blend-mode: multiply; }
+  .cover-sky { background: linear-gradient(#e3eef6, white, #fff2df); }
+  .cover-sky::after { display: none; }
 }

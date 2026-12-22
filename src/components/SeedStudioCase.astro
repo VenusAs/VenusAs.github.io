@@ -2,6 +2,8 @@
 import type { Locale } from '../data/profile';
 import { isDemo } from '../data/profile';
 import '../styles/seed-studio.css';
+import ThemeHead from './ThemeHead.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -28,7 +30,7 @@ const process = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="description" content={summary} />
-  <meta name="theme-color" content="#0b0e0e" />
+  <ThemeHead />
   {isDemo && <meta name="robots" content="noindex, nofollow" />}
   <link rel="icon" href={base+'images/seed-studio.svg'} type="image/svg+xml" />
   <link rel="canonical" href={absolute(zh?cn:en)} />
@@ -43,6 +45,7 @@ const process = [
   <header class="site-line wrap">
     <a class="back" href={home+'#work'}><strong>v.</strong><span>{t('产品案例','Product cases')}</span></a>
     <nav aria-label={t('产品导航','Product navigation')}>
+      <ThemeToggle locale={locale} />
       <a class="lang" href={zh?en:cn} lang={zh?'en':'zh-CN'}>{zh?'English':'中文'}</a>
       <a href={repo}>GitHub ↗</a>
     </nav>

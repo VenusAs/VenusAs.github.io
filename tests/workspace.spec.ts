@@ -31,13 +31,19 @@ test('project shortcuts, adjacent cards, history, language and reload retain a s
   await expect(page.locator('#contact')).toBeVisible();
 });
 
-test('the visible edges are clickable and list view exposes every card', async ({page}) => {
+test('named product controls, keyboard selection and list view expose each product story', async ({page}) => {
   await page.goto('/#work');
   const deck = page.locator('#work');
-  const right = deck.locator('[data-offset="1"]');
-  const edges=await right.boundingBox();
-  if(!edges)throw new Error('No next project');
-  await page.mouse.click(edges.x + edges.width * .73, edges.y + edges.height * .24);
+  const options = deck.getByRole('group', { name: '选择产品' });
+  const biu = options.getByRole('button', { name: 'Biu-Work' });
+  await biu.click();
+  await expect(biu).toHaveAttribute('aria-pressed', 'true');
+  await expect(deck.locator('#biu .product-thinking')).toBeVisible();
+  await expect(deck.locator('#seed .product-thinking')).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(options.getByRole('button', { name: '映物 Studio' })).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(biu).toBeFocused();
   await expect(deck.locator('[data-offset="0"]')).toHaveId('biu');
   await expect(deck.getByRole('article')).toHaveCount(1);
   await deck.locator('[data-mode="list"]').click();

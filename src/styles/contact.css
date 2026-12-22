@@ -1,7 +1,7 @@
 .contact-panel {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 40%);
   align-items: center; gap: 5%; padding: clamp(1.8rem, 5svh, 4rem) 7%;
-  background: radial-gradient(ellipse at 83% 48%, #14201f, transparent 60%);
+  background: radial-gradient(ellipse at 83% 48%, light-dark(#e8f7f2, #14201f), transparent 60%);
 }
 .invitation, .contact-list { container-type: inline-size; }
 .contact-label, .contact-heading { color: var(--muted); font-size: .76rem; letter-spacing: .17em; }
@@ -11,22 +11,22 @@
 }
 .invitation h2 a { color: var(--accent); }
 .invitation h2 a:hover { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: .05em; }
-.contact-detail { color: #afb5be; line-height: 1.95; font-size: clamp(.91rem, 3.15cqi, 1.17rem); text-wrap: pretty; }
+.contact-detail { color: var(--body-text); line-height: 1.95; font-size: clamp(.91rem, 3.15cqi, 1.17rem); text-wrap: pretty; }
 .contact-list {
   width: min(100%, 28rem); justify-self: end; padding: 0 clamp(1rem, 2.2vw, 2.4rem);
-  background: #14181a; border: 1px solid #303a3b; border-radius: 1.1rem;
+  background: light-dark(#fbfdfd, #14181a); border: 1px solid light-dark(#d1e1df, #303a3b); border-radius: 1.1rem;
 }
 .contact-heading { display: flex; align-items: center; gap: .95rem; padding: clamp(1.05rem, 2.7svh, 2rem) 0; }
 .contact-heading svg { color: var(--accent); }
 .contact-item {
   display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center;
-  border-top: 1px solid #303638; padding: clamp(.95rem, 2.65svh, 1.95rem) 0;
+  border-top: 1px solid light-dark(#d8e4e2, #303638); padding: clamp(.95rem, 2.65svh, 1.95rem) 0;
   gap: clamp(.65rem, 4.8cqi, 1.2rem); font-weight: 500; font-size: clamp(.85rem, 4.75cqi, 1.17rem);
 }
 .contact-item > svg { justify-self: center; color: var(--muted); transition: transform .2s; }
 .contact-icon {
   width: 2.5em; height: 2.5em; border-radius: .68em; display: grid; place-items: center;
-  color: var(--accent); background: #abefcf10;
+  color: var(--accent); background: light-dark(#09775c0f, #abefcf10);
 }
 .contact-info { line-height: 1.5; }
 .contact-kind { display: block; font-size: .76em; font-weight: 400; color: var(--muted); margin-bottom: .18rem; letter-spacing: .08em; }
@@ -38,7 +38,7 @@
 }
 .copy-button span {
   position: absolute; right: 0; bottom: 100%; width: max-content; max-width: 80cqi;
-  background: var(--accent); color: #0b1711; font-size: .78rem; border-radius: .4rem;
+  background: var(--accent); color: var(--on-accent); font-size: .78rem; border-radius: .4rem;
 }
 .copy-button span:not(:empty) { padding: .3rem .65rem; }
 a.contact-item:hover, a.contact-item:hover > svg, .contact-email:hover, .copy-button:hover { color: var(--accent); }
